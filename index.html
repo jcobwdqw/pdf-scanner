@@ -60,14 +60,18 @@
   .nav::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--navglass);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);opacity:0;transition:opacity .3s}
   .nav.scrolled{box-shadow:0 .5px 0 var(--line)}
   .nav.scrolled::before{opacity:1}
-  .nav h1{font-size:17px;font-weight:600;margin:0;opacity:0;transform:translateY(6px);transition:opacity .3s,transform .45s var(--spring);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw}
-  .nav.scrolled h1{opacity:1;transform:none}
+  .nav h1{font-size:17px;font-weight:600;margin:0;opacity:0;transform:translateY(6px);transition:opacity .3s,transform .45s var(--spring);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:50vw}
+  .nav.titled h1{opacity:1;transform:none}
+  .navicon{width:40px;height:44px;display:grid;place-items:center;color:var(--accent);transition:opacity .3s,transform .45s var(--spring)}
+  .navicon .ic{width:24px;height:24px}
+  .navicon.off{opacity:0;transform:scale(.6);pointer-events:none}
   .nl{justify-self:start;display:flex}.nr{justify-self:end;display:flex}
   .navlink{display:flex;align-items:center;height:44px;padding:0 10px;color:var(--accent);font-size:17px;white-space:nowrap}
   .navlink .ic{width:26px;height:26px;margin:0 0 0 -8px;stroke-width:2.2}
   .navlink.strong{font-weight:600}
   .content{padding:0 16px calc(130px + env(safe-area-inset-bottom));max-width:980px;margin:0 auto}
   .bigtitle{display:block;margin:2px 4px 14px}
+  .bigtitle small{display:block;font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin-bottom:2px}
   .bigtitle h2{font-size:34px;line-height:1.12;font-weight:700;letter-spacing:-.025em;margin:0}
   .titlebtn{display:flex;align-items:center;gap:8px;text-align:left;max-width:100%}
   .titlebtn h2{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
@@ -80,6 +84,21 @@
   .search input::placeholder{color:var(--muted)}
   .search input::-webkit-search-cancel-button{-webkit-appearance:none}
   .noresult{text-align:center;color:var(--muted);margin:40px 0}
+  /* Home */
+  .hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:22px 20px;border-radius:24px;color:#fff;text-align:left;overflow:hidden;background:linear-gradient(135deg,#4facff 0%,#007aff 45%,#5856d6 100%);box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 22px 44px -16px rgba(0,122,255,.6);transition:transform .5s var(--spring)}
+  .hero::after{content:"";position:absolute;right:-40px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.28),transparent 70%)}
+  .hero:active{transform:scale(.97);transition-duration:.15s}
+  .hero b{display:block;font-size:21px;font-weight:700;letter-spacing:-.02em}
+  .hero span span{display:block;font-size:14.5px;opacity:.85;margin-top:4px}
+  .heroic{width:58px;height:58px;flex:none;border-radius:18px;display:grid;place-items:center;background:rgba(255,255,255,.2);box-shadow:0 0 0 .5px rgba(255,255,255,.35) inset;position:relative;z-index:1}
+  .heroic .ic{width:30px;height:30px}
+  .sechead{display:flex;align-items:baseline;justify-content:space-between;margin:28px 4px 10px}
+  .sechead h3{margin:0;font-size:21px;font-weight:700;letter-spacing:-.02em}
+  .sechead .navlink{height:auto;padding:4px 0;font-size:15.5px}
+  .hintempty{color:var(--muted);font-size:15px;text-align:center;margin:28px 20px;line-height:1.5}
+  .grouphead{margin:22px 6px 8px;font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+  .grouphead:first-child{margin-top:4px}
+  .exportbtn{width:100%;flex:none;margin:0 0 22px}
 
   .art{width:124px;height:124px;margin:0 auto;border-radius:32px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#5ab0ff 0%,#007aff 55%,#0051d4 100%);box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 20px 40px -12px rgba(0,122,255,.55),0 8px 16px -8px rgba(0,0,0,.2)}
   .art .ic{width:62px;height:62px;stroke-width:1.6}
@@ -126,17 +145,16 @@
   .card.settle{z-index:19}
 
   /* Floating glass tab bar; its buttons change with the screen */
-  .bar{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:calc(100% - 32px);max-width:440px;z-index:10;display:flex;align-items:center;height:66px;padding:0 10px;border-radius:30px;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);box-shadow:0 0 0 .5px var(--line),0 12px 40px -8px rgba(0,0,0,.25);animation:barIn .9s var(--spring) both .15s}
+  .bar{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:calc(100% - 24px);max-width:460px;z-index:10;display:flex;align-items:center;height:66px;padding:0 10px;border-radius:30px;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);box-shadow:0 0 0 .5px var(--line),0 12px 40px -8px rgba(0,0,0,.25);animation:barIn .9s var(--spring) both .15s}
   @keyframes barIn{from{opacity:0;transform:translate(-50%,40px) scale(.94)}to{opacity:1;transform:translateX(-50%)}}
-  .bar[data-mode=home] #delSelBtn,.bar[data-mode=home] #selCount,.bar[data-mode=home] #pdfBtn,
-  .bar[data-mode=doc] #delSelBtn,.bar[data-mode=doc] #selCount,.bar[data-mode=doc] #setBtn,
-  .bar[data-mode=sel] #galBtn,.bar[data-mode=sel] .shutwrap,.bar[data-mode=sel] #setBtn{display:none}
-  .navbtn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font-size:11.5px;font-weight:600;color:var(--ink2);user-select:none;-webkit-user-select:none;cursor:pointer}
+  .bar[data-mode=main] #delSelBtn,.bar[data-mode=main] #selCount,
+  .bar[data-mode=sel] #homeBtn,.bar[data-mode=sel] #galBtn,.bar[data-mode=sel] .shutwrap,.bar[data-mode=sel] #histBtn,.bar[data-mode=sel] #setBtn{display:none}
+  .navbtn.on{color:var(--accent)}
+  .navbtn{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font-size:11px;white-space:nowrap;font-weight:600;color:var(--ink2);user-select:none;-webkit-user-select:none;cursor:pointer}
   .navbtn .ic{width:26px;height:26px}
-  #pdfBtn:not(:disabled){color:var(--accent)}
   .navbtn.danger{color:var(--danger)}
   .selcount{flex:1.4;text-align:center;font-size:15px;font-weight:600;color:var(--ink)}
-  .shutwrap{flex:1;display:flex;justify-content:center;margin-top:-30px}
+  .shutwrap{flex:1.2;display:flex;justify-content:center;margin-top:-30px}
   .shutter{position:relative;width:70px;height:70px;border-radius:50%;color:#fff;display:grid;place-items:center;background:linear-gradient(160deg,var(--accent2) 0%,var(--accent) 50%,#0055d4 100%);box-shadow:0 0 0 5px var(--ring),0 1px 0 rgba(255,255,255,.45) inset,0 14px 30px -6px rgba(0,122,255,.6),0 4px 10px rgba(0,0,0,.14);transition:transform .5s var(--bounce)}
   .shutter::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.28),transparent 55%);pointer-events:none}
   .shutter .ic{width:32px;height:32px}
@@ -155,6 +173,9 @@
   @keyframes modalOut{from{transform:none}to{transform:translateY(100%)}}
   .etop{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px}
   .etop b{font-size:17px;font-weight:600;text-align:center;flex:1}
+  .etop>button{flex:0 0 116px}
+  .etop>#backBtn{background:none;text-align:left;padding:0 8px}
+  .etop .hide{visibility:hidden}
   .iconbtn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.12)}
   .iconbtn .ic{width:22px;height:22px;stroke-width:2.2}
   .tbtn{display:flex;align-items:center;gap:2px;height:40px;padding:0 12px 0 18px;border-radius:999px;font-size:16px;color:#fff;font-weight:600;background:linear-gradient(180deg,#3d9bff,#0a84ff);box-shadow:0 6px 16px -4px rgba(10,132,255,.6)}
@@ -194,7 +215,19 @@
   .tool .ic{width:46px;height:46px;padding:12px;border-radius:50%;background:rgba(255,255,255,.1)}
   .hint{font-size:13px;color:#98989f;text-align:center;margin:0 0 12px}
   #editor[data-step=filter] #crop,#editor[data-step=filter] #resetBtn,#editor[data-step=filter] #autoBtn,#editor[data-step=filter] .hint{display:none}
-  #editor[data-step=crop] #filters{display:none}
+  #editor[data-step=crop] #filters,#editor[data-step=crop] #cropBtn,#editor[data-step=crop] #delPgBtn,#editor[data-step=crop] .pgbtn{display:none}
+  .textbtn{height:40px;padding:0 14px;border-radius:999px;color:#fff;font-size:16px;font-weight:500;background:rgba(255,255,255,.12)}
+  .textbtn:active{opacity:.6}
+  .pgbtn{position:absolute;top:50%;z-index:3;width:40px;height:40px;margin-top:-20px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(28,28,30,.6);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 4px 14px rgba(0,0,0,.4);transition:opacity .25s,transform .45s var(--bounce)}
+  .pgbtn:active{transform:scale(.88);transition-duration:.1s}
+  .pgbtn:disabled{opacity:0;pointer-events:none}
+  .pgbtn .ic{width:22px;height:22px;stroke-width:2.2}
+  .pgbtn.l{left:10px}.pgbtn.r{right:10px}
+  .tool.danger{color:#ff6961}
+  #view.slideL{animation:slideL .45s var(--spring)}
+  #view.slideR{animation:slideR .45s var(--spring)}
+  @keyframes slideL{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:none}}
+  @keyframes slideR{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:none}}
 
   /* In-app camera */
   #cam{position:fixed;inset:0;z-index:35;background:#000;color:#fff;display:flex;flex-direction:column;animation:camIn .5s var(--spring) both}
@@ -212,19 +245,38 @@
   .camicon.on{background:#ffd60a;color:#000}
   .camicon .ic{width:21px;height:21px}
   .camicon.ph{visibility:hidden}
+  .camgroup{display:flex;gap:10px}
+  #camGrid{position:absolute;pointer-events:none;opacity:0;transition:opacity .3s;background:
+    linear-gradient(90deg,transparent calc(33.33% - .5px),rgba(255,255,255,.45) calc(33.33% - .5px),rgba(255,255,255,.45) calc(33.33% + .5px),transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),rgba(255,255,255,.45) calc(66.66% - .5px),rgba(255,255,255,.45) calc(66.66% + .5px),transparent calc(66.66% + .5px)),
+    linear-gradient(180deg,transparent calc(33.33% - .5px),rgba(255,255,255,.45) calc(33.33% - .5px),rgba(255,255,255,.45) calc(33.33% + .5px),transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),rgba(255,255,255,.45) calc(66.66% - .5px),rgba(255,255,255,.45) calc(66.66% + .5px),transparent calc(66.66% + .5px))}
+  #camGrid.on{opacity:1}
+  .camlow{background:#000;padding-top:10px}
+  .zooms{display:flex;justify-content:center;gap:8px;margin-bottom:12px}
+  .zooms button{min-width:38px;height:38px;padding:0 8px;border-radius:19px;background:rgba(255,255,255,.12);color:#fff;font-size:13px;font-weight:600;transition:background-color .25s,color .25s,transform .4s var(--bounce)}
+  .zooms button.on{background:rgba(255,255,255,.22);color:#ffd60a;transform:scale(1.08)}
+  .modes{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;padding:2px 50%;scroll-snap-type:x mandatory;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+  .modes::-webkit-scrollbar{display:none}
+  .modes button{flex:none;scroll-snap-align:center;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.75);padding:6px 0;transition:color .25s}
+  .modes button.on{color:#ffd60a}
+  .camgal{width:54px;height:54px;border-radius:14px;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.14);box-shadow:0 0 0 .5px rgba(255,255,255,.2) inset;cursor:pointer;transition:transform .45s var(--bounce)}
+  .camgal:active{transform:scale(.9);transition-duration:.1s}
+  .camgal .ic{width:26px;height:26px}
+  .camdone .camthumb{width:30px;height:30px;border-radius:8px;box-shadow:0 0 0 1.5px rgba(0,0,0,.15)}
+  .camdone .camthumb img{border-radius:8px}
+  .camdone .camthumb b{right:-7px;top:-7px;min-width:18px;height:18px;font-size:11px;padding:0 4px;box-shadow:0 0 0 2px #fff}
   .camhint{display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;font-size:13.5px;font-weight:500;background:rgba(28,28,30,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);white-space:nowrap}
   .camhint::before{content:"";width:8px;height:8px;border-radius:50%;background:#8e8e93;transition:background-color .3s,box-shadow .3s}
   .camhint.ok::before{background:#30d158;box-shadow:0 0 8px #30d158}
-  .cambar{display:flex;align-items:center;justify-content:space-between;padding:22px 22px calc(26px + env(safe-area-inset-bottom));background:#000}
-  .camside{width:90px;display:flex;justify-content:center}
+  .cambar{display:flex;align-items:center;justify-content:space-between;padding:16px 14px calc(24px + env(safe-area-inset-bottom));background:#000}
+  .camside{width:104px;display:flex;justify-content:center}
   .camthumb{position:relative;width:54px;height:54px;border-radius:12px;box-shadow:0 0 0 2px rgba(255,255,255,.9),0 6px 16px rgba(0,0,0,.5);background:#1c1c1e}
   .camthumb img{width:100%;height:100%;object-fit:cover;display:block;border-radius:12px}
   .camthumb b{position:absolute;right:-8px;top:-8px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#0a84ff;font-size:12.5px;display:grid;place-items:center;box-shadow:0 0 0 2px #000}
   .snap{position:relative;width:78px;height:78px;border-radius:50%;box-shadow:0 0 0 4px #fff inset}
   .snap::after{content:"";position:absolute;inset:8px;border-radius:50%;background:#fff;transition:transform .45s var(--bounce)}
   .snap:active::after{transform:scale(.86);transition-duration:.1s}
-  .camdone{min-width:90px;height:42px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font-weight:600;font-size:15.5px}
-  .camdone.go{background:#fff;color:#000}
+  .camdone{display:flex;align-items:center;justify-content:center;gap:9px;min-width:90px;height:44px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font-weight:600;font-size:15.5px}
+  .camdone.go{background:#fff;color:#000;padding-left:7px}
   .cammsg{position:absolute;left:24px;right:24px;top:28%;text-align:center;background:rgba(44,44,46,.86);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border-radius:22px;padding:22px;box-shadow:var(--sh2);animation:pop .45s var(--bounce)}
   .cammsg p{margin:0 0 16px;line-height:1.5}
   .cammsg .btn{display:flex}
@@ -349,18 +401,30 @@
 </head>
 <body>
 
-<!-- Home: all scanned documents -->
+<!-- Beranda -->
 <section id="home" class="screen">
-  <header class="nav"><span class="nl"></span><h1>Dokumen</h1><span class="nr"></span></header>
+  <header class="nav"><span class="nl"></span><h1 id="greetSmall">Beranda</h1><span class="nr"></span></header>
   <div class="content">
-    <div class="bigtitle"><h2>Dokumen</h2></div>
-    <label class="search" id="searchWrap" hidden><i class="ic" data-ic="search"></i><input id="search" type="search" placeholder="Cari" autocomplete="off" enterkeyhint="search"></label>
-    <div id="homeEmpty" class="empty" hidden>
-      <div class="art"><i class="ic" data-ic="scanner"></i></div>
-      <h3>Belum ada dokumen</h3>
-      <p>Ketuk tombol kamera untuk memindai dokumen pertama Anda.</p>
+    <div class="bigtitle"><small id="today"></small><h2 id="greet">Beranda</h2></div>
+    <button class="hero" id="heroScan"><span><b>Scan dokumen</b><span>Potret beberapa halaman sekaligus</span></span><span class="heroic"><i class="ic" data-ic="camera"></i></span></button>
+    <div class="sechead"><h3>Terbaru</h3><button id="seeAll" class="navlink" hidden>Lihat semua</button></div>
+    <div id="recent" class="docs"></div>
+    <p id="recentEmpty" class="hintempty">Dokumen yang Anda scan akan muncul di sini.</p>
+  </div>
+</section>
+
+<!-- Riwayat: every scanned document -->
+<section id="hist" class="screen" hidden>
+  <header class="nav"><span class="nl"></span><h1>Riwayat</h1><span class="nr"></span></header>
+  <div class="content">
+    <div class="bigtitle"><h2>Riwayat</h2></div>
+    <label class="search" id="searchWrap" hidden><i class="ic" data-ic="search"></i><input id="search" type="search" placeholder="Cari dokumen" autocomplete="off" enterkeyhint="search"></label>
+    <div id="histEmpty" class="empty" hidden>
+      <div class="art a2"><i class="ic" data-ic="clock"></i></div>
+      <h3>Belum ada riwayat</h3>
+      <p>Semua dokumen yang pernah Anda scan tersimpan di sini.</p>
     </div>
-    <div id="docList" class="docs"></div>
+    <div id="docList"></div>
     <p id="noResult" class="noresult" hidden>Tidak ditemukan</p>
   </div>
 </section>
@@ -369,15 +433,16 @@
 <section id="docView" class="screen" hidden>
   <header class="nav">
     <span class="nl">
-      <button id="docBack" class="navlink"><i class="ic" data-ic="back"></i>Dokumen</button>
+      <button id="docBack" class="navlink"><i class="ic" data-ic="back"></i><span id="docBackLbl">Beranda</span></button>
       <button id="selAllBtn" class="navlink" hidden></button>
     </span>
     <h1 id="docNavTitle"></h1>
-    <span class="nr"><button id="selBtn" class="navlink strong">Pilih</button></span>
+    <span class="nr"><button id="navExport" class="navicon off" aria-label="Ekspor PDF"><i class="ic" data-ic="export"></i></button><button id="selBtn" class="navlink strong">Pilih</button></span>
   </header>
   <div class="content">
     <button class="bigtitle titlebtn" id="docTitleBtn" aria-label="Ganti nama dokumen"><h2 id="docTitle"></h2><i class="ic" data-ic="edit"></i></button>
     <p class="sub" id="docSub"></p>
+    <button id="exportBtn" class="btn primary exportbtn"><i class="ic" data-ic="export"></i><span id="exportLbl">Ekspor PDF</span></button>
     <div id="docEmpty" class="empty small" hidden>
       <div class="art"><i class="ic" data-ic="camera"></i></div>
       <h3>Belum ada halaman</h3>
@@ -387,16 +452,18 @@
   </div>
 </section>
 
-<nav class="bar" id="bar" data-mode="home">
+<nav class="bar" id="bar" data-mode="main">
+  <button id="homeBtn" class="navbtn on"><i class="ic" data-ic="home"></i>Beranda</button>
   <label for="galIn" id="galBtn" class="navbtn" role="button"><i class="ic" data-ic="gallery"></i>Galeri</label>
   <button id="delSelBtn" class="navbtn danger"><i class="ic" data-ic="delete"></i>Hapus</button>
-  <div class="shutwrap"><button id="camBtn" class="shutter" aria-label="Kamera"><i class="ic" data-ic="camera"></i></button></div>
+  <div class="shutwrap"><button id="camBtn" class="shutter" aria-label="Ambil foto"><i class="ic" data-ic="camera"></i></button></div>
   <div id="selCount" class="selcount"></div>
+  <button id="histBtn" class="navbtn"><i class="ic" data-ic="clock"></i>Riwayat</button>
   <button id="setBtn" class="navbtn"><i class="ic" data-ic="settings"></i>Pengaturan</button>
-  <button id="pdfBtn" class="navbtn"><i class="ic" data-ic="export"></i>Ekspor</button>
 </nav>
 <input id="camIn" class="sr" type="file" accept="image/*" capture="environment">
 <input id="galIn" class="sr" type="file" accept="image/*" multiple>
+<input id="camGalIn" class="sr" type="file" accept="image/*" multiple>
 
 <div id="upd" class="upd" role="status" hidden>
   <i class="ic" data-ic="update"></i>
@@ -408,29 +475,39 @@
 <section id="cam" aria-modal="true" hidden>
   <div class="camview">
     <video id="camVideo" playsinline muted autoplay poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video>
+    <div id="camGrid"></div>
     <svg id="camSvg" viewBox="0 0 1 1" preserveAspectRatio="none"><polygon id="camPoly"/></svg>
     <div id="flash"></div>
   </div>
   <div class="camtopbar">
-    <button id="torchBtn" class="camicon" aria-label="Senter" hidden><i class="ic" data-ic="bolt"></i></button>
-    <span class="camicon ph" id="torchPh"></span>
+    <div class="camgroup">
+      <button id="torchBtn" class="camicon" aria-label="Senter" hidden><i class="ic" data-ic="bolt"></i></button>
+      <span class="camicon ph" id="torchPh"></span>
+    </div>
     <div class="camhint" id="camHint">Arahkan ke dokumen</div>
-    <span class="camicon ph"></span>
+    <div class="camgroup">
+      <button id="gridBtn" class="camicon" aria-label="Garis bantu"><i class="ic" data-ic="grid3"></i></button>
+      <button id="autoCropBtn" class="camicon" aria-label="Potong otomatis"><i class="ic" data-ic="scanner"></i></button>
+    </div>
   </div>
   <div id="camMsg" class="cammsg" hidden>
     <p>Kamera tidak bisa dibuka. Izinkan akses kamera, atau pakai aplikasi kamera HP.</p>
     <label for="camIn" class="btn primary" role="button">Pakai kamera HP</label>
   </div>
-  <div class="cambar">
-    <div class="camside"><div class="camthumb" id="camThumb" hidden><img alt=""><b id="camCount"></b></div></div>
-    <button id="snapBtn" class="snap" aria-label="Ambil foto"></button>
-    <div class="camside"><button id="camDone" class="camdone">Tutup</button></div>
+  <div class="camlow">
+    <div class="zooms" id="zooms" hidden></div>
+    <div class="modes" id="modes"></div>
+    <div class="cambar">
+      <div class="camside"><label for="camGalIn" class="camgal" role="button" aria-label="Ambil dari galeri"><i class="ic" data-ic="gallery"></i></label></div>
+      <button id="snapBtn" class="snap" aria-label="Ambil foto"></button>
+      <div class="camside"><button id="camDone" class="camdone"><span class="camthumb" id="camThumb" hidden><img alt=""><b id="camCount"></b></span><span id="camDoneLbl">Tutup</span></button></div>
+    </div>
   </div>
 </section>
 
 <section id="editor" data-step="crop" aria-modal="true">
   <div class="etop">
-    <button id="backBtn" class="iconbtn"></button>
+    <button id="backBtn" class="textbtn">Batal</button>
     <b id="edTitle"></b>
     <button id="nextBtn" class="tbtn"></button>
   </div>
@@ -441,14 +518,18 @@
       <div class="handle"></div><div class="handle"></div><div class="handle"></div><div class="handle"></div>
     </div>
     <canvas id="loupe" width="240" height="240" hidden></canvas>
+    <button id="prevPg" class="pgbtn l" aria-label="Halaman sebelumnya"><i class="ic" data-ic="back"></i></button>
+    <button id="nextPg" class="pgbtn r" aria-label="Halaman berikutnya"><i class="ic" data-ic="right"></i></button>
   </div>
   <div class="ebottom">
     <p class="hint">Geser titik ke sudut dokumen</p>
     <div id="filters" class="fstrip"></div>
     <div class="tools">
+      <button id="cropBtn" class="tool"><i class="ic" data-ic="crop"></i>Potong</button>
       <button id="rotBtn" class="tool"><i class="ic" data-ic="rotate"></i>Putar</button>
       <button id="autoBtn" class="tool"><i class="ic" data-ic="auto"></i>Otomatis</button>
       <button id="resetBtn" class="tool"><i class="ic" data-ic="fullscreen"></i>Seluruh foto</button>
+      <button id="delPgBtn" class="tool danger"><i class="ic" data-ic="delete"></i>Hapus</button>
     </div>
   </div>
 </section>
@@ -466,7 +547,7 @@
         <div class="seg" id="psize"><button data-v="a4">A4</button><button data-v="letter">Letter</button><button data-v="fit">Sesuai foto</button></div>
       </div>
       <div class="field">Kualitas
-        <div class="seg" id="quality"><button data-v="high">Tinggi</button><button data-v="medium">Sedang</button><button data-v="small">Kecil</button></div>
+        <div class="seg" id="quality"><button data-v="high">Terbaik</button><button data-v="medium">Sedang</button><button data-v="small">Kecil</button></div>
       </div>
       <button id="buildBtn" class="btn primary full">Buat PDF</button>
     </div>
@@ -543,13 +624,13 @@ function closeLayer(el, ms = 320) {
   return new Promise(r => setTimeout(() => { if (el.classList.contains('out')) { el.hidden = true; el.classList.remove('out'); } r(); }, ms));
 }
 // Bump APP_VERSION (and version.json "web") on every published change.
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.4.0';
 const SITE = 'https://jcobwdqw.github.io/pdf-scanner/';
 const WEB_FILES = ['index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
-const MAX_DIM = 2400;
+const MAX_DIM = 4096; // keeps the full detail of 12-MP phone photos
 const FILTERS = [['original','Asli'],['enhance','Ditingkatkan'],['gray','Abu-abu'],['doc','Dokumen'],['bw','Hitam Putih']];
 const SIZES = [['a4','A4'],['letter','Letter'],['fit','Sesuai foto']];
-const QUALITIES = [['high','Tinggi'],['medium','Sedang'],['small','Kecil']];
+const QUALITIES = [['high','Terbaik'],['medium','Sedang'],['small','Kecil']];
 // Thin line icons in the style of iOS symbols (drawn for this app).
 const ICONS = {
   scanner:'M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M8.5 8.5h7M8.5 12h7M8.5 15.5h4.5',
@@ -576,6 +657,10 @@ const ICONS = {
   info:'M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0zM12 11v5.5M12 7.8h.01',
   shield:'M12 3.5 19 6v5.5c0 4.3-2.9 7.9-7 9-4.1-1.1-7-4.7-7-9V6zM9 12l2 2 4-4',
   search:'M16.5 10.5a6 6 0 1 1-12 0 6 6 0 0 1 12 0zM15 15l5 5',
+  home:'M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15V15h-6v5.5H5.5A1.5 1.5 0 0 1 4 19z',
+  clock:'M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0zM12 7.5V12l3 2',
+  crop:'M7 3v13.5A.5.5 0 0 0 7.5 17H21M3 7h13.5a.5.5 0 0 1 .5.5V21',
+  grid3:'M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5zM9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16',
   grid:'M4 5.5A1.5 1.5 0 0 1 5.5 4h3A1.5 1.5 0 0 1 10 5.5v3A1.5 1.5 0 0 1 8.5 10h-3A1.5 1.5 0 0 1 4 8.5zM14 5.5A1.5 1.5 0 0 1 15.5 4h3A1.5 1.5 0 0 1 20 5.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 14 8.5zM4 15.5A1.5 1.5 0 0 1 5.5 14h3a1.5 1.5 0 0 1 1.5 1.5v3A1.5 1.5 0 0 1 8.5 20h-3A1.5 1.5 0 0 1 4 18.5zM14 15.5a1.5 1.5 0 0 1 1.5-1.5h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3a1.5 1.5 0 0 1-1.5-1.5z'
 };
 const ic = name => ICONS[name] ? `<i class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name]}"/></svg></i>` : '<i class="ic"></i>';
@@ -786,15 +871,159 @@ function applyFilter(src, f) {
       d[j] = d[j + 1] = d[j + 2] = v;
     }
   }
+  if (f === 'enhance' || f === 'doc') sharpen(d, w, h, f === 'doc' ? 0.6 : 0.45);
   x.putImageData(id, 0, 0);
   return c;
+}
+// Unsharp mask with a 3×3 blur: text edges get crisper, flat paper stays clean.
+function sharpen(d, w, h, amt) {
+  const src = new Uint8ClampedArray(d);
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    const j = (y * w + x) * 4, up = j - w * 4, dn = j + w * 4;
+    for (let k = 0; k < 3; k++) {
+      const b = (src[up - 4 + k] + 2 * src[up + k] + src[up + 4 + k] + 2 * src[j - 4 + k] + 4 * src[j + k] + 2 * src[j + 4 + k] + src[dn - 4 + k] + 2 * src[dn + k] + src[dn + 4 + k]) / 16;
+      d[j + k] = src[j + k] + (src[j + k] - b) * amt;
+    }
+  }
 }
 
 /* ---------------- automatic document edge detection ----------------
    Paper is usually the largest bright, low-colour region. Threshold a small copy
    (Otsu), keep the largest connected blob, and take its 4 extreme points.
    Returns null when unsure, so the caller falls back to the whole photo. */
+// Finds the sheet from its four straight borders (works for white paper on a white wall too):
+// blur → gradients → thin edges → Hough lines → best quadrilateral whose sides lie on real edges.
+function detectEdges(d, w, h) {
+  const n = w * h, g = new Float32Array(n), t = new Float32Array(n);
+  for (let i = 0, j = 0; i < n; i++, j += 4) g[i] = 0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2];
+  // 5-tap binomial blur, horizontal then vertical, applied twice (removes sensor noise)
+  for (let pass = 0; pass < 2; pass++) {
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const r = y * w, a = x > 1 ? x - 2 : 0, b = x > 0 ? x - 1 : 0, c = x < w - 1 ? x + 1 : w - 1, e = x < w - 2 ? x + 2 : w - 1;
+    t[r + x] = (g[r + a] + 4 * g[r + b] + 6 * g[r + x] + 4 * g[r + c] + g[r + e]) / 16;
+  }
+  for (let y = 0; y < h; y++) {
+    const a = (y > 1 ? y - 2 : 0) * w, b = (y > 0 ? y - 1 : 0) * w, c = (y < h - 1 ? y + 1 : h - 1) * w, e = (y < h - 2 ? y + 2 : h - 1) * w, r = y * w;
+    for (let x = 0; x < w; x++) g[r + x] = (t[a + x] + 4 * t[b + x] + 6 * t[r + x] + 4 * t[c + x] + t[e + x]) / 16;
+  }
+  }
+  // Sobel gradients
+  const mag = new Float32Array(n), ang = new Float32Array(n);
+  const hist = new Uint32Array(256);
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    const i = y * w + x;
+    const gx = g[i - w + 1] + 2 * g[i + 1] + g[i + w + 1] - g[i - w - 1] - 2 * g[i - 1] - g[i + w - 1];
+    const gy = g[i + w - 1] + 2 * g[i + w] + g[i + w + 1] - g[i - w - 1] - 2 * g[i - w] - g[i - w + 1];
+    const m = Math.hypot(gx, gy);
+    mag[i] = m; let a = Math.atan2(gy, gx); if (a < 0) a += Math.PI; ang[i] = a;
+    hist[m > 255 ? 255 : m | 0]++;
+  }
+  // threshold adapts to how textured the background is
+  let acc = 0, p50 = 0;
+  for (let k = 0; k < 256; k++) { acc += hist[k]; if (acc >= n * 0.5) { p50 = k; break; } }
+  const thr = Math.min(60, Math.max(8, p50 * 3));
+  // non-maximum suppression → thin edge pixels
+  const ex = [], ey = [], ea = [];
+  for (let y = 2; y < h - 2; y++) for (let x = 2; x < w - 2; x++) {
+    const i = y * w + x, m = mag[i]; if (m < thr) continue;
+    const a = ang[i], c = Math.cos(a), s = Math.sin(a);
+    const dx = Math.abs(c) > 0.38 ? Math.sign(c) : 0, dy = Math.abs(s) > 0.38 ? Math.sign(s) : 0;
+    if (m < mag[i + dy * w + dx] || m < mag[i - dy * w - dx]) continue;
+    ex.push(x); ey.push(y); ea.push(a);
+  }
+  if (ex.length < 20) return null;
+  // Hough transform; each pixel votes only near its own gradient direction.
+  // Angles run from -10° to 190° so a nearly vertical border is never split at 0°/180°;
+  // a line and its twin (θ±180°, -ρ) are counted together.
+  const D = Math.ceil(Math.hypot(w, h) / 2), R = 2 * D + 1, T = 200, OFF = 10; // ρ in 2-px bins
+  const cs = new Float32Array(T), sn = new Float32Array(T);
+  for (let k = 0; k < T; k++) { cs[k] = Math.cos((k - OFF) * Math.PI / 180); sn[k] = Math.sin((k - OFF) * Math.PI / 180); }
+  const H = new Uint16Array(T * R);
+  for (let k = 0; k < ex.length; k++) {
+    const t0 = Math.round(ea[k] * 180 / Math.PI);
+    for (let dt = -5; dt <= 5; dt++) {
+      const tt = t0 + dt + OFF, r = Math.round((ex[k] * cs[tt] + ey[k] * sn[tt]) / 2) + D;
+      H[tt * R + r]++;
+    }
+  }
+  const votes = i => {
+    const k = (i / R) | 0, r = i % R, th = k - OFF, tw = th < OFF ? k + 180 : th >= 180 - OFF ? k - 180 : -1;
+    return H[i] + (tw >= 0 && tw < T ? H[tw * R + (2 * D - r)] : 0);
+  };
+  const minV = Math.max(12, Math.min(w, h) * 0.14), cand = [], cv = new Map();
+  for (let k = OFF; k < 180 + OFF; k++) for (let r = 0; r < R; r++) {
+    const i = k * R + r; if (!H[i]) continue;
+    const v = votes(i); if (v >= minV) { cand.push(i); cv.set(i, v); }
+  }
+  cand.sort((a, b) => cv.get(b) - cv.get(a));
+  const lines = [];
+  for (const i of cand) {
+    const th = ((i / R) | 0) - OFF, rho = ((i % R) - D) * 2;
+    if (lines.some(L => { let dt = Math.abs(L.t - th), dr = Math.abs(L.r - rho);
+      if (dt > 90) { dt = 180 - dt; dr = Math.abs(L.r + rho); } return dt <= 6 && dr <= 7; })) continue;
+    lines.push({ t: th, r: rho, c: cs[th + OFF], s: sn[th + OFF] });
+    if (lines.length >= 18) break;
+  }
+  const hor = lines.filter(L => L.t >= 45 && L.t <= 135), ver = lines.filter(L => L.t < 45 || L.t > 135);
+  if (hor.length < 2 || ver.length < 2) return null;
+  const yAt = (L, x) => (L.r - x * L.c) / L.s, xAt = (L, y) => (L.r - y * L.s) / L.c;
+  const meet = (A, B) => { const det = A.c * B.s - A.s * B.c; if (Math.abs(det) < 1e-6) return null;
+    return { x: (A.r * B.s - A.s * B.r) / det, y: (A.c * B.r - A.r * B.c) / det }; };
+  // how much of a side lies on a real edge with matching direction
+  const support = (p, q) => {
+    const len = Math.hypot(q.x - p.x, q.y - p.y); if (len < 4) return [0, 0];
+    let na = Math.atan2(q.x - p.x, -(q.y - p.y)); if (na < 0) na += Math.PI; // side normal
+    let hit = 0; const steps = Math.ceil(len);
+    for (let k = 0; k <= steps; k++) {
+      const x = Math.round(p.x + (q.x - p.x) * k / steps), y = Math.round(p.y + (q.y - p.y) * k / steps);
+      let ok = false;
+      for (let oy = -1; oy <= 1 && !ok; oy++) for (let ox = -1; ox <= 1 && !ok; ox++) {
+        const xx = x + ox, yy = y + oy; if (xx < 1 || yy < 1 || xx >= w - 1 || yy >= h - 1) continue;
+        const i = yy * w + xx; if (mag[i] < thr * 0.7) continue;
+        let da = Math.abs(ang[i] - na); if (da > Math.PI / 2) da = Math.PI - da;
+        if (da < 0.35) ok = true;
+      }
+      if (ok) hit++;
+    }
+    return [hit / (steps + 1), hit];
+  };
+  let best = null, bestScore = 0;
+  const mx = w * 0.02, my = h * 0.02;
+  for (let a = 0; a < hor.length; a++) for (let b = a + 1; b < hor.length; b++) {
+    let top = hor[a], bot = hor[b];
+    if (yAt(top, w / 2) > yAt(bot, w / 2)) [top, bot] = [bot, top];
+    if (yAt(bot, w / 2) - yAt(top, w / 2) < h * 0.15) continue;
+    for (let c = 0; c < ver.length; c++) for (let e = c + 1; e < ver.length; e++) {
+      let lf = ver[c], rt = ver[e];
+      if (xAt(lf, h / 2) > xAt(rt, h / 2)) [lf, rt] = [rt, lf];
+      if (xAt(rt, h / 2) - xAt(lf, h / 2) < w * 0.15) continue;
+      const q = [meet(top, lf), meet(top, rt), meet(bot, rt), meet(bot, lf)];
+      if (q.some(p => !p || p.x < -mx || p.y < -my || p.x > w + mx || p.y > h + my)) continue;
+      let area = 0, convex = true;
+      for (let k = 0; k < 4; k++) {
+        const p0 = q[k], p1 = q[(k + 1) % 4], p2 = q[(k + 2) % 4];
+        area += p0.x * p1.y - p1.x * p0.y;
+        const cr = (p1.x - p0.x) * (p2.y - p1.y) - (p1.y - p0.y) * (p2.x - p1.x);
+        const cosA = ((p0.x - p1.x) * (p2.x - p1.x) + (p0.y - p1.y) * (p2.y - p1.y)) /
+          (Math.hypot(p0.x - p1.x, p0.y - p1.y) * Math.hypot(p2.x - p1.x, p2.y - p1.y));
+        if (cr <= 0 || Math.abs(cosA) > 0.64) convex = false; // corners between ~50° and ~130°
+      }
+      area = Math.abs(area) / 2;
+      if (!convex || area < n * 0.1 || area > n * 0.97) continue;
+      const s = [support(q[0], q[1]), support(q[1], q[2]), support(q[2], q[3]), support(q[3], q[0])];
+      const minS = Math.min(...s.map(v => v[0]));
+      if (minS < 0.5) continue;
+      const score = s.reduce((z, v) => z + v[1], 0) * (0.5 + minS);
+      if (score > bestScore) { bestScore = score; best = q; }
+    }
+  }
+  return best;
+}
 function detectQuad(d, w, h) {
+  return detectEdges(d, w, h) || detectRegion(d, w, h);
+}
+// Fallback: the sheet as one bright (or dark) blob.
+function detectRegion(d, w, h) {
   const n = w * h, score = new Uint8ClampedArray(n), hist = new Uint32Array(256);
   for (let i = 0, j = 0; i < n; i++, j += 4) {
     const r = d[j], g = d[j + 1], b = d[j + 2];
@@ -858,6 +1087,9 @@ function detectQuad(d, w, h) {
   area = Math.abs(area) / 2;
   // reject: almost the whole photo (nothing to crop), too small, or blob doesn't fill the quad (not a sheet)
   if (area > n * 0.96 || area < n * 0.12 || bestSize / area < 0.7) return null;
+  // two or more corners on the photo border = the blob is the wall/table, not a sheet
+  const onEdge = q.filter(p => p.x < w * .03 || p.y < h * .03 || p.x > w * .97 || p.y > h * .97).length;
+  if (onEdge >= 2) return null;
   return q;
 }
 function detectDocument(src) {
@@ -882,11 +1114,14 @@ const store = new Map();   // page id → record
 let docs = [];             // all documents
 let cur = null;            // the open document (or the one being filled from the home screen)
 let pages = [];            // records of `cur`, in order
-let screen = 'home';
+let screen = 'home', tab = 'home';
+const SCREENS = { home: '#home', hist: '#hist', doc: '#docView' };
 let selMode = false;
 const selected = new Set();
 const isSel = p => selected.has(p.id);
-const settings = Object.assign({ filter: 'enhance', size: 'a4', quality: 'medium' }, JSON.parse(localStorage.getItem('settings') || '{}'));
+const settings = Object.assign({ filter: 'original', size: 'a4', quality: 'high', grid: false, autocrop: true }, JSON.parse(localStorage.getItem('settings') || '{}'));
+// v1.4: photos stay exactly as taken (effect only when the user picks one) and PDFs keep full quality
+if (!localStorage.getItem('defaults14')) { settings.filter = 'original'; settings.quality = 'high'; try { localStorage.setItem('defaults14', '1'); localStorage.setItem('settings', JSON.stringify(settings)); } catch (e) {} }
 const saveSettings = () => { try { localStorage.setItem('settings', JSON.stringify(settings)); } catch (e) {} };
 const saveDocs = () => { try { localStorage.setItem('docs', JSON.stringify(docs)); } catch (e) {} };
 function saveOrder() { if (!cur) return; cur.pages = pages.map(p => p.id); cur.updated = Date.now(); saveDocs(); }
@@ -946,10 +1181,10 @@ function showMenu(anchor, items) {
 }
 
 /* ----- FLIP helper: elements glide to new places, new ones rise in ----- */
-const rects = box => new Map([...box.children].map(c => [c.dataset.id, c.getBoundingClientRect()]));
+const rects = box => new Map([...box.querySelectorAll(':scope > [data-id], :scope > .docs > [data-id]')].map(c => [c.dataset.id, c.getBoundingClientRect()]));
 function flip(box, before, skip) {
   let n = 0;
-  [...box.children].forEach(c => {
+  box.querySelectorAll(':scope > [data-id], :scope > .docs > [data-id]').forEach(c => {
     if (c === skip) return;
     const a = before.get(c.dataset.id);
     if (!a) { anim(c, [{ opacity: 0, transform: 'translateY(22px) scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 600, delay: Math.min(n++, 10) * 45, easing: SPRING, fill: 'backwards' }); return; }
@@ -961,73 +1196,113 @@ const leave = els => Promise.all(els.filter(Boolean).map(el => anim(el, [{ opaci
 
 /* ----- screens ----- */
 function setBar() {
-  const bar = $('#bar'), mode = screen === 'home' ? 'home' : selMode ? 'sel' : 'doc';
+  const bar = $('#bar'), mode = screen === 'doc' && selMode ? 'sel' : 'main';
+  $('#homeBtn').classList.toggle('on', screen === 'home');
+  $('#histBtn').classList.toggle('on', screen === 'hist');
   if (bar.dataset.mode === mode) return;
   bar.dataset.mode = mode;
   anim(bar, [{ opacity: .3, transform: 'translateX(-50%) scale(.96)' }, { opacity: 1, transform: 'translateX(-50%)' }], { duration: 420, easing: SPRING });
 }
 async function go(to, animate = true) {
   if (to === screen) return;
-  const a = $(screen === 'home' ? '#home' : '#docView'), b = $(to === 'home' ? '#home' : '#docView'), fwd = to === 'doc';
-  screen = to; b.hidden = false; setBar();
-  if (fwd) b.scrollTop = 0;
+  const from = screen, a = $(SCREENS[from]), b = $(SCREENS[to]);
+  screen = to; if (to !== 'doc') tab = to;
+  b.hidden = false; setBar();
+  if (to === 'doc') b.scrollTop = 0;
   if (animate) {
-    const W = innerWidth;
-    b.style.zIndex = fwd ? 2 : 1; a.style.zIndex = fwd ? 1 : 2;
+    const W = innerWidth, push = to === 'doc', pop = from === 'doc';
+    b.style.zIndex = push ? 2 : 1; a.style.zIndex = push ? 1 : 2;
+    const fade = !push && !pop; // switching tabs: soft cross-fade
     await Promise.all([
-      anim(b, fwd ? [{ transform: `translateX(${W}px)` }, { transform: 'none' }] : [{ transform: `translateX(${-W * .3}px)`, filter: 'brightness(.92)' }, { transform: 'none', filter: 'none' }], { duration: 520, easing: SPRING }).finished,
-      anim(a, fwd ? [{ transform: 'none' }, { transform: `translateX(${-W * .3}px)`, filter: 'brightness(.92)' }] : [{ transform: 'none' }, { transform: `translateX(${W}px)` }], { duration: 520, easing: SPRING }).finished
+      anim(b, push ? [{ transform: `translateX(${W}px)` }, { transform: 'none' }]
+        : pop ? [{ transform: `translateX(${-W * .3}px)`, filter: 'brightness(.92)' }, { transform: 'none', filter: 'none' }]
+        : [{ opacity: 0, transform: 'scale(.985)' }, { opacity: 1, transform: 'none' }], { duration: fade ? 380 : 520, easing: SPRING }).finished,
+      anim(a, push ? [{ transform: 'none' }, { transform: `translateX(${-W * .3}px)`, filter: 'brightness(.92)' }]
+        : pop ? [{ transform: 'none' }, { transform: `translateX(${W}px)` }]
+        : [{ opacity: 1 }, { opacity: 0 }], { duration: fade ? 200 : 520, easing: SPRING, fill: fade ? 'forwards' : 'none' }).finished
     ]);
+    a.getAnimations().forEach(x => x.cancel());
     a.style.zIndex = b.style.zIndex = '';
   }
   if (screen === to) a.hidden = true;
+  navState(b);
 }
 function openDoc(d, animate = true) {
   cur = d; pages = d.pages.map(id => store.get(id)).filter(Boolean);
+  $('#docBackLbl').textContent = tab === 'hist' ? 'Riwayat' : 'Beranda';
   selMode = false; selected.clear();
   $('#grid').innerHTML = '';
   renderDoc();
   return go('doc', animate);
 }
-// Back to the list. A document left without pages is removed.
+// Back to Beranda/Riwayat. A document left without pages is removed.
 function leaveDoc(animate = true) {
   const d = cur;
   selMode = false; selected.clear();
   if (d && !d.pages.length) { docs = docs.filter(x => x !== d); saveDocs(); }
   cur = null; pages = [];
   renderHome();
-  return go('home', animate);
+  return go(tab, animate);
 }
 
 /* ----- home: document list ----- */
+const GREETS = [[4, 'Selamat malam'], [11, 'Selamat pagi'], [15, 'Selamat siang'], [18, 'Selamat sore'], [24, 'Selamat malam']];
+const DAYS = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+const rowsIn = box => box.querySelectorAll('[data-id]');
+function docRow(d) {
+  const first = store.get(d.pages[0]), el = document.createElement('div');
+  el.className = 'doc'; el.dataset.id = d.id;
+  el.innerHTML = `<button class="docmain" data-act="open"><span class="cover"><img alt=""></span><span class="dtxt"><b></b><span>${fmtDate(d.updated)} · ${d.pages.length} halaman</span></span></button><button class="more" data-act="more" aria-label="Pilihan">${ic('more')}</button>`;
+  el.querySelector('b').textContent = d.name;
+  if (first) el.querySelector('img').src = first.thumbUrl;
+  return el;
+}
+function dayGroup(t) {
+  const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+  const diff = (d0 - new Date(t).setHours(0, 0, 0, 0)) / 864e5;
+  return diff <= 0 ? 'Hari ini' : diff === 1 ? 'Kemarin' : diff < 7 ? '7 hari terakhir' : diff < 31 ? 'Bulan ini' : 'Lebih lama';
+}
 function renderHome() {
-  const q = ($('#search').value || '').trim().toLowerCase();
+  const now = new Date(), hr = now.getHours();
+  $('#today').textContent = `${DAYS[now.getDay()]}, ${now.getDate()} ${MONTHS[now.getMonth()]}`;
+  $('#greet').textContent = $('#greetSmall').textContent = GREETS.find(g => hr < g[0])[1];
   const all = docs.filter(d => d.pages.length).sort((a, b) => b.updated - a.updated);
+  // Beranda: the latest three
+  const rb = $('#recent'), before = rects(rb);
+  rb.innerHTML = '';
+  all.slice(0, 3).forEach(d => rb.appendChild(docRow(d)));
+  $('#recentEmpty').hidden = all.length > 0;
+  $('#seeAll').hidden = all.length <= 3;
+  flip(rb, before);
+  // Riwayat: everything, grouped by day, searchable
+  const q = ($('#search').value || '').trim().toLowerCase();
   const list = all.filter(d => !q || d.name.toLowerCase().includes(q));
-  $('#homeEmpty').hidden = all.length > 0;
-  $('#searchWrap').hidden = all.length < 2;
+  $('#histEmpty').hidden = all.length > 0;
+  $('#searchWrap').hidden = !all.length;
   $('#noResult').hidden = !(q && !list.length);
-  const box = $('#docList'), before = rects(box);
+  const box = $('#docList'), b2 = rects(box);
   box.innerHTML = '';
+  let group = null, wrap = null;
   list.forEach(d => {
-    const first = store.get(d.pages[0]), el = document.createElement('div');
-    el.className = 'doc'; el.dataset.id = d.id;
-    el.innerHTML = `<button class="docmain" data-act="open"><span class="cover"><img alt=""></span><span class="dtxt"><b></b><span>${fmtDate(d.updated)} · ${d.pages.length} halaman</span></span></button><button class="more" data-act="more" aria-label="Pilihan">${ic('more')}</button>`;
-    el.querySelector('b').textContent = d.name;
-    if (first) el.querySelector('img').src = first.thumbUrl;
-    box.appendChild(el);
+    const gname = dayGroup(d.updated);
+    if (gname !== group) {
+      group = gname;
+      const h = document.createElement('p'); h.className = 'grouphead'; h.textContent = gname; box.appendChild(h);
+      wrap = document.createElement('div'); wrap.className = 'docs'; box.appendChild(wrap);
+    }
+    wrap.appendChild(docRow(d));
   });
-  flip(box, before);
+  flip(box, b2);
 }
 async function renameDoc(d) {
   const v = await dlg({ title: 'Ganti nama', input: d.name, ok: 'Simpan', cancel: 'Batal' });
   if (v === null || !v.trim()) return;
   d.name = v.trim().slice(0, 80); d.updated = Date.now(); saveDocs();
-  if (screen === 'doc') updDocUI(); else renderHome();
+  updDocUI(); renderHome();
 }
 async function deleteDoc(d, el) {
   if (!await ask(`Hapus “${d.name}”?`, `${d.pages.length} halaman di dalamnya ikut terhapus.`, 'Hapus')) return;
-  await leave([el]);
+  await leave([...document.querySelectorAll(`.doc[data-id="${d.id}"]`)]);
   removePages(d.pages.map(id => store.get(id)).filter(Boolean));
   docs = docs.filter(x => x !== d); saveDocs(); renderHome();
 }
@@ -1040,9 +1315,9 @@ async function docMenu(d, anchor, el) {
   if (v === 'rename') renameDoc(d);
   else if (v === 'del') deleteDoc(d, el);
 }
-(() => {
+['#docList', '#recent'].forEach(sel => {
   let t = null, fired = false;
-  const list = $('#docList');
+  const list = $(sel);
   list.addEventListener('pointerdown', e => {
     const el = e.target.closest('.doc'); if (!el || e.target.closest('.more')) return;
     fired = false;
@@ -1060,7 +1335,7 @@ async function docMenu(d, anchor, el) {
     if (!d || !b) return;
     if (b.dataset.act === 'more') docMenu(d, b, el); else openDoc(d);
   });
-})();
+});
 $('#search').addEventListener('input', () => renderHome());
 
 /* ----- document: page grid ----- */
@@ -1077,7 +1352,10 @@ function updDocUI() {
   $('#selAllBtn').textContent = n && n === pages.length ? 'Batal pilih' : 'Pilih semua';
   $('#selCount').textContent = n ? `${n} dipilih` : 'Pilih halaman';
   $('#delSelBtn').disabled = !n;
-  $('#pdfBtn').disabled = selMode ? !n : !pages.length;
+  const canExport = selMode ? n > 0 : pages.length > 0;
+  $('#exportBtn').disabled = $('#navExport').disabled = !canExport;
+  $('#exportBtn').hidden = !pages.length;
+  $('#exportLbl').textContent = selMode ? (n ? `Ekspor ${n} halaman` : 'Pilih halaman untuk diekspor') : 'Ekspor PDF';
   $('#grid').classList.toggle('selmode', selMode);
   setBar();
 }
@@ -1097,7 +1375,7 @@ function renderDoc() {
   });
   flip(g, before);
 }
-const render = () => { if (screen === 'doc' || cur) renderDoc(); renderHome(); };
+const render = () => { if (cur) renderDoc(); renderHome(); };
 const cardOf = id => $('#grid').querySelector(`.card[data-id="${id}"]`);
 const renumber = () => [...$('#grid').children].forEach((c, i) => { c.querySelector('.num').textContent = i + 1; });
 function setSel(on) {
@@ -1130,7 +1408,7 @@ async function pageMenu(card) {
     { label: 'Edit', icon: 'edit', value: 'edit' },
     { label: 'Hapus', icon: 'delete', value: 'del', danger: true }
   ]);
-  if (v === 'edit') openEditor(p);
+  if (v === 'edit') openReview(pages.map(x => x.id), pages.indexOf(p));
   else if (v === 'del') deletePages([p]);
 }
 
@@ -1157,7 +1435,7 @@ window.addEventListener('pointerup', () => {
   if (!press) return;
   clearTimeout(press.t);
   const card = press.card; press = null;
-  if (selMode) toggleSel(card); else openEditor(store.get(card.dataset.id));
+  if (selMode) toggleSel(card); else openReview(pages.map(x => x.id), pages.findIndex(x => x.id === card.dataset.id));
 });
 window.addEventListener('pointercancel', () => {
   if (press) { clearTimeout(press.t); press = null; }
@@ -1209,7 +1487,7 @@ function drop(cancelled) {
 /* ----- iOS-style swipe from the left edge to go back ----- */
 (() => {
   let sw = null;
-  const v = $('#docView'), home = $('#home');
+  const v = $('#docView'); let home = $('#home');
   v.addEventListener('touchstart', e => {
     const t = e.touches[0];
     if (t.clientX < 22 && !selMode && !drag && screen === 'doc') sw = { x: t.clientX, y: t.clientY, dx: 0, on: false };
@@ -1220,6 +1498,7 @@ function drop(cancelled) {
     if (!sw.on) {
       if (Math.abs(t.clientY - sw.y) > 14 && dx < 14) { sw = null; return; }
       if (dx < 8) return;
+      home = $(SCREENS[tab]);
       sw.on = true; renderHome(); home.hidden = false; home.style.zIndex = 1; v.style.zIndex = 2;
       if (press) { clearTimeout(press.t); press = null; }
     }
@@ -1242,15 +1521,15 @@ function drop(cancelled) {
 
 /* ----- adding pages ----- */
 async function addAutoPage(src, corners) {
-  corners = corners || detectDocument(src);
+  corners = corners || (settings.autocrop ? detectDocument(src) : fullCorners(src));
   const f = settings.filter;
-  await commitPage(null, src, corners, f, applyFilter(warp(src, corners), f));
+  return commitPage(null, src, corners, f, applyFilter(warp(src, corners), f));
 }
 async function commitPage(rec, src, corners, filter, out) {
   const isNew = !rec;
   rec = rec || { id: uid() };
-  rec.srcBlob = await toBlob(src, 0.9);
-  rec.outBlob = await toBlob(out, 0.92);
+  rec.srcBlob = await toBlob(src, 0.93);
+  rec.outBlob = await toBlob(out, 0.95);
   rec.outW = out.width; rec.outH = out.height;
   rec.corners = corners; rec.filter = filter;
   const tw = 360, th = Math.max(1, Math.round(out.height * tw / out.width));
@@ -1261,73 +1540,106 @@ async function commitPage(rec, src, corners, filter, out) {
   if (isNew) { ensureDoc(); pages.push(rec); }
   saveOrder(); lastPdf = null;
   safe(DB.put(rec));
+  return rec;
 }
 async function importFiles(fileList) {
   const files = [...fileList].filter(f => !f.type || f.type.startsWith('image/'));
   if (!files.length) return;
   ensureDoc();
-  if (screen === 'home') await openDoc(cur);
-  if (files.length === 1) {
-    busy('Membuka foto…');
-    try { const src = await blobToCanvas(files[0]); openEditor(null, src); }
-    catch (e) { busy(); note(e); }
-    return;
-  }
+  if (screen !== 'doc') await openDoc(cur);
+  const ids = [];
   for (let i = 0; i < files.length; i++) {
-    busy(`Memproses ${i + 1} dari ${files.length}…`);
+    busy(files.length > 1 ? `Memproses ${i + 1} dari ${files.length}…` : 'Membuka foto…');
     await nextFrame();
-    try { await addAutoPage(await blobToCanvas(files[i])); }
+    try { ids.push((await addAutoPage(await blobToCanvas(files[i]))).id); }
     catch (e) { console.warn(e); toast(`Foto ${i + 1} gagal dibaca`); }
   }
   busy(); renderDoc();
-  toast(`${files.length} halaman ditambahkan`);
+  if (ids.length) openReview(ids, 0, true);
+  else if (!pages.length) leaveDoc();
 }
 
-/* ---------------- editor ---------------- */
-async function openEditor(rec, src) {
+/* ---------------- editor: review & fix pages (crop, rotate, effect) ----------------
+   Opens on the finished page. Swipe or ‹ › to move between pages; changes are kept per page. */
+let review = null; // { ids, i, fresh }
+async function openReview(ids, i = 0, fresh = false) {
+  if (!ids.length || i < 0) return;
+  review = { ids: ids.slice(), i, fresh };
+  $('#editor').classList.remove('out');
+  $('#editor').classList.add('open');
+  await loadPage(0);
+}
+async function loadPage(dir) {
+  const rec = store.get(review.ids[review.i]);
+  if (!rec) return finishReview();
+  busy('Membuka…');
   try {
-    busy('Membuka…');
-    if (!src) src = await blobToCanvas(rec.srcBlob);
-    draft = { rec, src, corners: rec ? rec.corners.map(p => ({ ...p })) : detectDocument(src), filter: rec ? rec.filter : settings.filter, warped: null, out: null };
-    $('#editor').classList.remove('out');
-    $('#editor').classList.add('open');
-    document.body.classList.add('noscroll');
-    busy();
-    setStep('crop');
-  } catch (e) { busy(); note(e); }
+    const [src, out] = await Promise.all([blobToCanvas(rec.srcBlob), blobToCanvas(rec.outBlob, 1e9)]); // full size: preview = PDF
+    draft = { rec, src, corners: rec.corners.map(p => ({ ...p })), filter: rec.filter, warped: null, out, dirty: false, step: 'filter' };
+    drawFilterPreviews();
+    setStep('filter', dir);
+  } catch (e) { note(e); }
+  busy();
+}
+async function savePage() {
+  if (!draft || !draft.dirty) return;
+  busy('Menyimpan…');
+  try { await commitPage(draft.rec, draft.src, draft.corners, draft.filter, draft.out); draft.dirty = false; }
+  catch (e) { note('Gagal menyimpan: ' + e.message); }
+  busy();
+}
+async function movePage(d) {
+  const j = review.i + d;
+  if (j < 0 || j >= review.ids.length) return;
+  await savePage();
+  review.i = j;
+  await loadPage(d);
+}
+async function finishReview() {
+  if (draft) await savePage();
+  const fresh = review && review.fresh, n = review ? review.ids.length : 0;
+  review = null;
+  closeEditor(); renderDoc(); renderHome();
+  if (fresh && n) toast(n > 1 ? `${n} halaman tersimpan` : 'Halaman tersimpan');
 }
 function closeEditor() {
   draft = null;
   const e = $('#editor');
-  document.body.classList.remove('noscroll');
   if (REDUCED) { e.classList.remove('open'); return; }
   e.classList.add('out');
   setTimeout(() => { if (!draft) e.classList.remove('open'); e.classList.remove('out'); }, 340);
 }
-function setStep(step) {
+function setStep(step, dir = 0) {
   draft.step = step;
   $('#editor').dataset.step = step;
-  const crop = step === 'crop';
-  $('#edTitle').textContent = crop ? 'Potong' : 'Filter';
-  $('#nextBtn').innerHTML = crop ? `Lanjut${ic('right')}` : `${ic('check')}Selesai`;
-  $('#nextBtn').classList.toggle('save', !crop);
-  $('#backBtn').innerHTML = ic(crop ? 'close' : 'back');
-  $('#backBtn').setAttribute('aria-label', crop ? 'Batal' : 'Kembali');
+  const crop = step === 'crop', n = review ? review.ids.length : 1, i = review ? review.i : 0;
+  $('#edTitle').textContent = crop ? 'Potong' : n > 1 ? `${i + 1} dari ${n}` : 'Edit';
+  $('#nextBtn').innerHTML = crop ? `${ic('check')}Terapkan` : `${ic('check')}Selesai`;
+  $('#nextBtn').classList.add('save');
+  $('#backBtn').classList.toggle('hide', !crop);
+  $('#prevPg').disabled = crop || i === 0;
+  $('#nextPg').disabled = crop || i >= n - 1;
   document.querySelectorAll('.fopt').forEach(c => c.classList.toggle('on', c.dataset.f === draft.filter));
   layout();
-  const v = $('#view'); v.classList.remove('swap'); void v.offsetWidth; v.classList.add('swap');
+  const v = $('#view'), cls = dir > 0 ? 'slideL' : dir < 0 ? 'slideR' : 'swap';
+  v.classList.remove('swap', 'slideL', 'slideR'); void v.offsetWidth; v.classList.add(cls);
 }
 async function refreshPreview(rewarp) {
-  busy(rewarp ? 'Meluruskan dokumen…' : 'Menerapkan filter…');
+  busy(rewarp ? 'Meluruskan dokumen…' : 'Menerapkan efek…');
   await nextFrame();
   if (rewarp || !draft.warped) { draft.warped = warp(draft.src, draft.corners); drawFilterPreviews(); }
   draft.out = applyFilter(draft.warped, draft.filter);
   busy();
 }
-// Small preview of the current page with every filter, so users see the effect before tapping.
+// Small preview of the page with every effect, so users see it before tapping.
 function drawFilterPreviews() {
-  const src = draft.warped, W = 140, H = 180;
-  const s = Math.max(W / src.width, H / src.height);
+  let src = draft.warped;
+  if (!src) { // quick low-res straighten just for the previews
+    const k = Math.min(1, 600 / Math.max(draft.src.width, draft.src.height));
+    const small = drawScaled(draft.src, Math.max(1, Math.round(draft.src.width * k)), Math.max(1, Math.round(draft.src.height * k)));
+    src = warp(small, draft.corners.map(p => ({ x: p.x * k, y: p.y * k })));
+  }
+  const W = 140, H = 180, s = Math.max(W / src.width, H / src.height);
   const scaled = drawScaled(src, Math.max(1, Math.round(src.width * s)), Math.max(1, Math.round(src.height * s)));
   const base = mkCanvas(W, H);
   base.getContext('2d').drawImage(scaled, Math.round((W - scaled.width) / 2), Math.round((H - scaled.height) / 2));
@@ -1403,6 +1715,7 @@ async function rotate() {
   const r = p => ({ x: H - p.y, y: p.x }), [tl, tr, br, bl] = draft.corners;
   draft.corners = [r(bl), r(tl), r(tr), r(br)];
   draft.src = c;
+  draft.dirty = true;
   if (draft.step === 'filter') await refreshPreview(true);
   layout();
 }
@@ -1412,7 +1725,7 @@ $('#filters').innerHTML = FILTERS.map(([k, t]) =>
 $('#filters').addEventListener('click', async e => {
   const c = e.target.closest('.fopt');
   if (!c || !draft || c.dataset.f === draft.filter) return;
-  draft.filter = c.dataset.f;
+  draft.filter = c.dataset.f; draft.dirty = true;
   document.querySelectorAll('.fopt').forEach(x => x.classList.toggle('on', x === c));
   await refreshPreview(false); layout();
 });
@@ -1424,25 +1737,45 @@ $('#autoBtn').onclick = () => {
   if (c.every((p, i) => p.x === fullCorners(draft.src)[i].x && p.y === fullCorners(draft.src)[i].y)) toast('Tepi dokumen tidak ditemukan. Geser titik biru secara manual.');
   draft.corners = c; drawCrop();
 };
+$('#cropBtn').onclick = () => { if (!draft) return; draft.backup = { corners: draft.corners.map(p => ({ ...p })), src: draft.src, dirty: draft.dirty }; setStep('crop'); };
+// "Batal" in the crop step: forget the moved corners
 $('#backBtn').onclick = () => {
-  if (!draft) return;
-  if (draft.step === 'filter') return setStep('crop');
-  const isNew = !draft.rec;
-  closeEditor();
-  if (isNew && cur && !pages.length) leaveDoc(); // cancelled the first page of a new document
+  if (!draft || draft.step !== 'crop') return;
+  Object.assign(draft, draft.backup); setStep('filter');
 };
 $('#nextBtn').onclick = async () => {
   if (!draft) return;
-  if (draft.step === 'crop') { await refreshPreview(true); setStep('filter'); return; }
-  busy('Menyimpan…');
-  try {
-    const d = draft;
-    await commitPage(d.rec, d.src, d.corners, d.filter, d.out);
-    closeEditor(); render();
-    if (!d.rec) toast(`Halaman ${pages.length} tersimpan`);
-  } catch (e) { note('Gagal menyimpan: ' + e.message); }
-  busy();
+  if (draft.step === 'crop') {
+    const bk = draft.backup, changed = draft.src !== bk.src || draft.corners.some((p, i) => p.x !== bk.corners[i].x || p.y !== bk.corners[i].y);
+    if (changed || !draft.warped) { draft.dirty = draft.dirty || changed; await refreshPreview(true); }
+    return setStep('filter');
+  }
+  finishReview();
 };
+$('#prevPg').onclick = () => movePage(-1);
+$('#nextPg').onclick = () => movePage(1);
+$('#delPgBtn').onclick = async () => {
+  if (!draft) return;
+  if (!await ask('Hapus halaman ini?', 'Tindakan ini tidak bisa dibatalkan.', 'Hapus')) return;
+  const p = draft.rec;
+  pages = pages.filter(x => x.id !== p.id); removePages([p]); saveOrder();
+  review.ids.splice(review.i, 1); draft = null;
+  if (!review.ids.length) { review = null; closeEditor(); renderDoc(); renderHome(); if (!pages.length) leaveDoc(); return; }
+  review.i = Math.min(review.i, review.ids.length - 1);
+  loadPage(0);
+};
+// swipe left/right on the page to move between pages
+(() => {
+  let sx = null, sy = 0;
+  const st = $('#stage');
+  st.addEventListener('pointerdown', e => { if (draft && draft.step === 'filter' && !e.target.closest('.pgbtn')) { sx = e.clientX; sy = e.clientY; } });
+  st.addEventListener('pointerup', e => {
+    if (sx === null) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) movePage(dx < 0 ? 1 : -1);
+  });
+  st.addEventListener('pointercancel', () => { sx = null; });
+})();
 window.addEventListener('resize', () => requestAnimationFrame(layout));
 
 /* ---------------- PDF ---------------- */
@@ -1577,7 +1910,12 @@ document.querySelectorAll('.seg').forEach(s => s.addEventListener('click', e => 
   setSeg(s.id, b.dataset.v); buzz(5);
 }));
 
-$('#pdfBtn').onclick = openSheet;
+$('#exportBtn').onclick = openSheet;
+$('#navExport').onclick = openSheet;
+$('#homeBtn').onclick = () => { if (screen === 'home') return $('#home').scrollTo({ top: 0, behavior: 'smooth' }); screen === 'doc' ? (tab = 'home', leaveDoc()) : go('home'); };
+$('#histBtn').onclick = () => { if (screen === 'hist') return $('#hist').scrollTo({ top: 0, behavior: 'smooth' }); renderHome(); screen === 'doc' ? (tab = 'hist', leaveDoc()) : go('hist'); };
+$('#seeAll').onclick = () => go('hist');
+$('#heroScan').onclick = () => openCamera();
 $('#closeSheet').onclick = () => closeLayer($('#sheet'));
 $('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeLayer($('#sheet')); });
 $('#buildBtn').onclick = buildFromPages;
@@ -1647,75 +1985,112 @@ $('#introNext').onclick = () => {
 };
 
 /* ---------------- camera: many photos in a row, live edge outline ---------------- */
-let camStream = null, camQueue = Promise.resolve(), camShots = 0, camPending = 0, torchOn = false;
-let liveTarget = null, liveShow = null, liveSeen = 0, liveMiss = 0, liveTimer = 0, liveRaf = 0;
+let camStream = null, camQueue = Promise.resolve(), camShots = 0, camPending = 0, torchOn = false, camNew = [], camIC = null;
+let liveTarget = null, liveShow = null, liveSeen = 0, liveMiss = 0, liveHit = 0, liveLast = null, liveTimer = 0, liveRaf = 0;
 const liveCanvas = mkCanvas(1, 1);
 function updCam() {
   $('#camThumb').hidden = !camShots;
   $('#camCount').textContent = camShots;
-  $('#camDone').textContent = camShots ? 'Selesai' : 'Tutup';
+  $('#camDoneLbl').textContent = camShots ? 'Selesai' : 'Tutup';
   $('#camDone').classList.toggle('go', camShots > 0);
+  $('#gridBtn').classList.toggle('on', !!settings.grid);
+  $('#autoCropBtn').classList.toggle('on', !!settings.autocrop);
+  $('#camGrid').classList.toggle('on', !!settings.grid);
+  document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.f === settings.filter));
 }
+// Effect chosen right in the camera, like the photo modes of a phone camera.
+$('#modes').innerHTML = FILTERS.map(([k, t]) => `<button data-f="${k}">${t}</button>`).join('');
+$('#modes').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  settings.filter = b.dataset.f; saveSettings(); updCam(); buzz(6);
+  b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: REDUCED ? 'auto' : 'smooth' });
+  camHint(`Efek: ${b.textContent}`);
+});
+let hintT = 0;
+function camHint(msg) {
+  const h = $('#camHint'); clearTimeout(hintT);
+  h.classList.remove('ok'); h.textContent = msg; h.dataset.msg = '1';
+  hintT = setTimeout(() => { delete h.dataset.msg; h.textContent = settings.autocrop ? 'Arahkan ke dokumen' : 'Potong otomatis mati'; }, 1600);
+}
+$('#gridBtn').onclick = () => { settings.grid = !settings.grid; saveSettings(); updCam(); camHint(settings.grid ? 'Garis bantu nyala' : 'Garis bantu mati'); };
+$('#autoCropBtn').onclick = () => { settings.autocrop = !settings.autocrop; saveSettings(); liveTarget = null; updCam(); camHint(settings.autocrop ? 'Potong otomatis nyala' : 'Potong otomatis mati'); };
 // Where the video picture actually sits inside the <video> box (object-fit: contain).
 function videoBox() {
   const v = $('#camVideo'), r = v.getBoundingClientRect(), p = v.parentNode.getBoundingClientRect();
   const k = Math.min(r.width / v.videoWidth, r.height / v.videoHeight), w = v.videoWidth * k, h = v.videoHeight * k;
   return { x: r.left - p.left + (r.width - w) / 2, y: r.top - p.top + (r.height - h) / 2, w, h };
 }
+const near = (a, b, t) => a && b && a.every((p, i) => Math.abs(p.x - b[i].x) < t && Math.abs(p.y - b[i].y) < t);
 function liveDetect() {
   const v = $('#camVideo');
   if (!camStream) return;
-  if (v.videoWidth && !document.hidden) {
-    const s = 200 / Math.max(v.videoWidth, v.videoHeight), w = Math.round(v.videoWidth * s), h = Math.round(v.videoHeight * s);
+  const t0 = performance.now();
+  if (v.videoWidth && !document.hidden && settings.autocrop) {
+    const s = 220 / Math.max(v.videoWidth, v.videoHeight), w = Math.round(v.videoWidth * s), h = Math.round(v.videoHeight * s);
     if (liveCanvas.width !== w || liveCanvas.height !== h) { liveCanvas.width = w; liveCanvas.height = h; }
     const x = ctx2d(liveCanvas);
     x.drawImage(v, 0, 0, w, h);
     let q = null;
     try { q = detectQuad(x.getImageData(0, 0, w, h).data, w, h); } catch (e) {}
-    if (q) { liveTarget = q.map(p => ({ x: p.x / w, y: p.y / h })); liveSeen = performance.now(); liveMiss = 0; }
-    else if (++liveMiss > 2) liveTarget = null;
+    q = q && q.map(p => ({ x: p.x / w, y: p.y / h }));
+    // Show the outline only once it is steady for two frames; hide after three misses.
+    if (q) { liveHit = near(q, liveLast, .05) ? liveHit + 1 : 1; liveLast = q; liveMiss = 0; if (liveHit >= 2) { liveTarget = q; liveSeen = performance.now(); } }
+    else if (++liveMiss > 2) { liveTarget = null; liveHit = 0; liveLast = null; }
     const hint = $('#camHint'), ok = !!liveTarget;
-    if (hint.classList.contains('ok') !== ok) {
+    if (!hint.dataset.msg && hint.classList.contains('ok') !== ok) {
       hint.classList.toggle('ok', ok);
       hint.textContent = ok ? 'Dokumen terdeteksi' : 'Arahkan ke dokumen';
     }
   }
-  liveTimer = setTimeout(liveDetect, 140);
+  liveTimer = setTimeout(liveDetect, Math.max(60, 150 - (performance.now() - t0)));
 }
-// Smoothly glide the outline toward the latest detection.
+// Smoothly glide the outline (and the grid) toward the latest detection.
 function liveDraw() {
   if (!camStream) return;
   const svg = $('#camSvg'), v = $('#camVideo');
   if (v.videoWidth) {
-    const b = videoBox();
-    svg.style.cssText = `left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px`;
+    const b = videoBox(), css = `left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px`;
+    svg.style.cssText = css; $('#camGrid').style.cssText = css;
   }
-  if (liveTarget) {
-    liveShow = liveShow ? liveShow.map((p, i) => ({ x: p.x + (liveTarget[i].x - p.x) * .3, y: p.y + (liveTarget[i].y - p.y) * .3 })) : liveTarget.map(p => ({ ...p }));
+  const show = settings.autocrop && liveTarget;
+  if (show) {
+    liveShow = liveShow ? liveShow.map((p, i) => ({ x: p.x + (liveTarget[i].x - p.x) * .25, y: p.y + (liveTarget[i].y - p.y) * .25 })) : liveTarget.map(p => ({ ...p }));
     $('#camPoly').setAttribute('points', liveShow.map(p => `${p.x},${p.y}`).join(' '));
-  }
-  svg.classList.toggle('on', !!liveTarget);
-  if (!liveTarget) liveShow = null;
+  } else liveShow = null;
+  svg.classList.toggle('on', !!show);
   liveRaf = requestAnimationFrame(liveDraw);
 }
 async function openCamera() {
   // No camera API (old browser): use the phone's camera app, one photo at a time.
   if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { $('#camIn').click(); return; }
-  camShots = 0; torchOn = false; liveTarget = liveShow = null; updCam();
-  $('#camMsg').hidden = true; $('#torchBtn').hidden = true; $('#torchPh').hidden = false;
-  $('#camHint').classList.remove('ok'); $('#camHint').textContent = 'Arahkan ke dokumen';
+  camShots = 0; camNew = []; torchOn = false; camIC = null; liveTarget = liveShow = liveLast = null; liveHit = 0; updCam();
+  $('#camMsg').hidden = true; $('#torchBtn').hidden = true; $('#torchPh').hidden = false; $('#zooms').hidden = true;
+  $('#torchBtn').classList.remove('on');
+  $('#camHint').classList.remove('ok'); $('#camHint').textContent = settings.autocrop ? 'Arahkan ke dokumen' : 'Potong otomatis mati';
   openLayer($('#cam'));
+  requestAnimationFrame(() => { const on = document.querySelector('#modes button.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' }); });
   try {
     camStream = await navigator.mediaDevices.getUserMedia({ audio: false,
-      video: { facingMode: { ideal: 'environment' }, width: { ideal: 2560 }, height: { ideal: 1920 } } });
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 4096 }, height: { ideal: 3072 } } });
     if (!isOpen($('#cam'))) { camStream.getTracks().forEach(t => t.stop()); camStream = null; return; }
     const v = $('#camVideo'); v.srcObject = camStream;
     await v.play().catch(() => {});
     const track = camStream.getVideoTracks()[0], caps = track.getCapabilities ? track.getCapabilities() : {};
     if (caps.torch) { $('#torchBtn').hidden = false; $('#torchPh').hidden = true; }
+    if (caps.zoom && caps.zoom.max >= 2) {
+      const zs = [caps.zoom.min || 1, 2, caps.zoom.max >= 3 ? 3 : null].filter((z, i, a) => z && a.indexOf(z) === i);
+      $('#zooms').innerHTML = zs.map((z, i) => `<button data-z="${z}" class="${i ? '' : 'on'}">${+z.toFixed(1)}×</button>`).join('');
+      $('#zooms').hidden = false;
+    }
+    if ('ImageCapture' in window) try { camIC = new ImageCapture(track); } catch (e) {}
     liveDetect(); liveDraw();
   } catch (e) { console.warn('camera', e); $('#camMsg').hidden = false; }
 }
+$('#zooms').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b || !camStream) return;
+  try { await camStream.getVideoTracks()[0].applyConstraints({ advanced: [{ zoom: +b.dataset.z }] }); } catch (err) { return; }
+  document.querySelectorAll('#zooms button').forEach(x => x.classList.toggle('on', x === b)); buzz(6);
+});
 $('#torchBtn').onclick = async () => {
   if (!camStream) return;
   torchOn = !torchOn;
@@ -1723,27 +2098,61 @@ $('#torchBtn').onclick = async () => {
   catch (e) { torchOn = false; }
   $('#torchBtn').classList.toggle('on', torchOn);
 };
+// Full-resolution still from the camera sensor when the browser allows it (Android); else the video frame.
+async function grabStill(frame) {
+  if (!camIC) return frame;
+  try {
+    const blob = await Promise.race([camIC.takePhoto(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 3500))]);
+    const c = await blobToCanvas(blob);
+    return c.width * c.height > frame.width * frame.height ? c : frame;
+  } catch (e) { return frame; }
+}
 function snap() {
   const v = $('#camVideo');
   if (!camStream || !v.videoWidth) return;
-  const c = mkCanvas(v.videoWidth, v.videoHeight);
-  c.getContext('2d').drawImage(v, 0, 0);
-  // Use the outline the user saw when it is fresh; otherwise detect again on the full photo.
-  const corners = liveTarget && performance.now() - liveSeen < 600 ? liveTarget.map(p => ({ x: p.x * c.width, y: p.y * c.height })) : null;
+  const frame = mkCanvas(v.videoWidth, v.videoHeight);
+  frame.getContext('2d').drawImage(v, 0, 0);
+  const live = settings.autocrop && liveTarget && performance.now() - liveSeen < 700 ? liveTarget.map(p => ({ ...p })) : null;
+  const still = grabStill(frame); // starts now, so the photo matches what was on screen
   const f = $('#flash'); f.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => f.classList.remove('on')));
   buzz(25);
   camShots++; camPending++;
-  const tw = 240, th = Math.round(c.height * tw / c.width);
-  const url = drawScaled(c, tw, th).toDataURL('image/jpeg', 0.75);
+  const tw = 240, th = Math.round(frame.height * tw / frame.width);
+  const url = drawScaled(frame, tw, th).toDataURL('image/jpeg', 0.75);
   const firstShot = $('#camThumb').hidden;
   updCam();
   flyToThumb(v, url, firstShot);
   ensureDoc();
-  // crop + straighten + enhance in the background, one photo after another
-  camQueue = camQueue.then(() => addAutoPage(c, corners))
-    .catch(e => { console.warn(e); toast('Satu foto gagal diproses'); })
+  // crop + straighten in the background, one photo after another
+  camQueue = camQueue.then(async () => {
+    const c = await still;
+    // Use the outline the user saw when the photo has the same shape as the preview; else detect again.
+    const same = Math.abs(c.width / c.height - frame.width / frame.height) < 0.02;
+    const corners = live && same ? live.map(p => ({ x: p.x * c.width, y: p.y * c.height })) : null;
+    camNew.push((await addAutoPage(c, corners)).id);
+  }).catch(e => { console.warn(e); toast('Satu foto gagal diproses'); })
     .finally(() => { camPending--; });
 }
+// Photos picked from the gallery while the camera is open join the same document.
+$('#camGalIn').addEventListener('change', async e => {
+  const files = [...e.target.files].filter(f => !f.type || f.type.startsWith('image/'));
+  e.target.value = '';
+  if (!files.length) return;
+  ensureDoc();
+  for (let i = 0; i < files.length; i++) {
+    busy(files.length > 1 ? `Memproses ${i + 1} dari ${files.length}…` : 'Memproses foto…');
+    await nextFrame();
+    try {
+      const c = await blobToCanvas(files[i]);
+      await camQueue;
+      const rec = await addAutoPage(c);
+      camNew.push(rec.id); camShots++;
+      $('#camThumb img').src = rec.thumbUrl;
+    } catch (err) { console.warn(err); toast(`Foto ${i + 1} gagal dibaca`); }
+  }
+  busy(); updCam();
+  anim($('#camThumb'), [{ transform: 'scale(.6)' }, { transform: 'scale(1.12)' }, { transform: 'none' }], { duration: 500, easing: BOUNCE });
+});
 // The shot shrinks from the viewfinder into the thumbnail, like the iPhone camera.
 function flyToThumb(v, url, firstShot) {
   const t = $('#camThumb'), img = t.querySelector('img');
@@ -1758,19 +2167,20 @@ function flyToThumb(v, url, firstShot) {
   if (firstShot) t.style.visibility = 'hidden';
   g.animate([
     { transform: 'none', borderRadius: '6px', opacity: 1 },
-    { transform: `translate(${tr.left - x}px,${tr.top - y + (tr.height - h * s) / 2}px) scale(${s})`, borderRadius: `${12 / s}px`, opacity: .9 }
+    { transform: `translate(${tr.left - x}px,${tr.top - y + (tr.height - h * s) / 2}px) scale(${s})`, borderRadius: `${8 / s}px`, opacity: .9 }
   ], { duration: 520, easing: SPRING, fill: 'forwards' }).finished.then(() => { g.remove(); t.style.visibility = ''; done(); });
 }
+// Finish: stop the camera, then let the user check and fix every new photo before it is final.
 async function closeCamera() {
   clearTimeout(liveTimer); cancelAnimationFrame(liveRaf);
   if (camStream) camStream.getTracks().forEach(t => t.stop());
   camStream = null; $('#camVideo').srcObject = null; liveTarget = liveShow = null;
   if (camPending) { busy('Memproses foto…'); await camQueue; busy(); }
-  const n = camShots; camShots = 0;
-  if (n && screen === 'home' && cur) openDoc(cur, false);
-  else if (n) renderDoc();
+  const ids = camNew.slice(); camShots = 0; camNew = [];
+  if (ids.length && screen !== 'doc' && cur) await openDoc(cur, false);
+  else if (ids.length) renderDoc();
+  if (ids.length) openReview(ids, 0, true);
   await closeLayer($('#cam'), 300);
-  if (n) toast(`${n} halaman ditambahkan`);
 }
 $('#camBtn').onclick = openCamera;
 $('#snapBtn').onclick = snap;
@@ -1782,11 +2192,12 @@ if (NATIVE && Capacitor.Plugins.App) Capacitor.Plugins.App.addListener('backButt
   else if (isOpen($('#dlg'))) ($('#dlgCancel').hidden ? $('#dlgOk') : $('#dlgCancel')).click();
   else if (isOpen($('#intro'))) return;
   else if (isOpen($('#cam'))) closeCamera();
-  else if ($('#editor').classList.contains('open')) $('#backBtn').click();
+  else if ($('#editor').classList.contains('open')) draft && draft.step === 'crop' ? $('#backBtn').click() : finishReview();
   else if (isOpen($('#sheet'))) closeLayer($('#sheet'));
   else if (isOpen($('#setSheet'))) closeLayer($('#setSheet'));
   else if (selMode) setSel(false);
   else if (screen === 'doc') leaveDoc();
+  else if (screen === 'hist') go('home');
   else Capacitor.Plugins.App.exitApp();
 });
 
@@ -1894,11 +2305,18 @@ async function startUpdates() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdates(); });
 }
 
-// Large title shrinks into the frosted bar once it scrolls away (per screen).
-if ('IntersectionObserver' in window) document.querySelectorAll('.screen').forEach(scr => {
+// The bar turns frosted as soon as content slides under it; the small title appears once the large one is gone.
+function navState(scr) {
   const nav = scr.querySelector('.nav'), title = scr.querySelector('.bigtitle h2');
-  new IntersectionObserver(([e]) => nav.classList.toggle('scrolled', !e.isIntersecting && e.boundingClientRect.top < 200),
-    { root: scr, rootMargin: `-${nav.offsetHeight || 56}px 0px 0px 0px` }).observe(title);
+  const nb = nav.getBoundingClientRect().bottom;
+  nav.classList.toggle('scrolled', scr.scrollTop > 2);
+  nav.classList.toggle('titled', title.getBoundingClientRect().bottom < nb + 2);
+  const ex = scr.querySelector('#exportBtn');
+  if (ex) $('#navExport').classList.toggle('off', ex.hidden || ex.getBoundingClientRect().bottom > nb);
+}
+document.querySelectorAll('.screen').forEach(scr => {
+  let raf = 0;
+  scr.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; navState(scr); }); }, { passive: true });
 });
 
 (async function init() {
@@ -1925,6 +2343,7 @@ if ('IntersectionObserver' in window) document.querySelectorAll('.screen').forEa
     saveDocs();
   } catch (e) { console.warn('Penyimpanan tidak tersedia', e); }
   renderHome();
+  setInterval(() => { if (screen === 'home') renderHome(); }, 10 * 60e3); // greeting follows the time of day
   if (!localStorage.getItem('introSeen')) showIntro();
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   if (!NATIVE && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
