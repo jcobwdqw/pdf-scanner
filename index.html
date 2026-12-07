@@ -235,7 +235,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 // Bump APP_VERSION (and version.json "web") on every published change.
-const APP_VERSION = '1.1.1';
+const APP_VERSION = '1.1.2';
 const SITE = 'https://jcobwdqw.github.io/pdf-scanner/';
 const WEB_FILES = ['index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const MAX_DIM = 2400;
@@ -911,14 +911,15 @@ async function startUpdates() {
       if (pending && isNewer(pending.ver, APP_VERSION)) { await applyWebUpdate(pending.path); return; }
       localStorage.removeItem('pendingWeb');
       // Running from downloaded files → keep using them after restarts.
-      const { path } = await W.getServerBasePath();
-      if (path && path.includes('/www-')) await W.persistServerBasePath();
-      // Remove older downloaded versions.
+      const base = ((await W.getServerBasePath()).path || '').replace(/\/+$/, '');
+      const current = (base.match(/\/(www-[0-9.]+)$/) || [])[1] || null;
+      if (current) await W.persistServerBasePath();
+      // Remove older downloaded versions (never the one running now).
       const { Filesystem } = Capacitor.Plugins;
       const { files } = await Filesystem.readdir({ path: '', directory: 'DATA' });
       for (const f of files) {
         const name = f.name || f;
-        if (/^www-/.test(name) && !(path || '').endsWith('/' + name)) Filesystem.rmdir({ path: name, directory: 'DATA', recursive: true }).catch(() => {});
+        if (/^www-/.test(name) && name !== current) Filesystem.rmdir({ path: name, directory: 'DATA', recursive: true }).catch(() => {});
       }
     } catch (e) { console.warn('update init', e); }
   }
