@@ -756,15 +756,15 @@ function closeLayer(el, ms = 320) {
   return new Promise(r => setTimeout(() => { if (el.classList.contains('out')) { el.hidden = true; el.classList.remove('out'); } r(); }, ms));
 }
 // Bump APP_VERSION (and version.json "web") on every published change.
-const APP_VERSION = '1.9.0';
+const APP_VERSION = '1.9.1';
 const SITE = 'https://jcobwdqw.github.io/pdf-scanner/';
 const WEB_FILES = ['index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const MAX_DIM = 4096; // keeps the full detail of 12-MP phone photos
 const FILTERS = [['original','Asli'],['enhance','Ditingkatkan'],['gray','Abu-abu'],['doc','Dokumen'],['bw','Hitam Putih']];
 const SIZES = [['a4','A4'],['letter','Letter'],['fit','Sesuai foto']];
 const QUALITIES = [['high','Terbaik'],['medium','Sedang'],['small','Kecil']];
-// iPhone gives web pages only video frames (no focus lock, no close-up lens, no photo processing),
-// so there its own Camera app takes far sharper document photos.
+// The app's own camera (with its gallery button) is the default everywhere; the phone's Camera
+// app is an option in Settings.
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const CAMS = [['hp', IOS ? 'Kamera iPhone' : 'Kamera HP'], ['app', 'Kamera aplikasi']];
 // Thin line icons in the style of iOS symbols (drawn for this app).
@@ -1355,11 +1355,12 @@ const SCREENS = { home: '#home', hist: '#hist', doc: '#docView' };
 let selMode = false;
 const selected = new Set();
 const isSel = p => selected.has(p.id);
-const settings = Object.assign({ cam: IOS ? 'hp' : 'app', filter: 'original', size: 'a4', quality: 'high', grid: false, autocrop: true, limit: '0', ocrPdf: false }, JSON.parse(localStorage.getItem('settings') || '{}'));
+const settings = Object.assign({ cam: 'app', filter: 'original', size: 'a4', quality: 'high', grid: false, autocrop: true, limit: '0', ocrPdf: false }, JSON.parse(localStorage.getItem('settings') || '{}'));
 // v1.4: photos stay exactly as taken (effect only when the user picks one) and PDFs keep full quality
 if (!localStorage.getItem('defaults14')) { settings.quality = 'high'; try { localStorage.setItem('defaults14', '1'); } catch (e) {} }
 // v1.7.1: "Otomatis" is gone; photos start as taken ("Asli") and the user picks an effect if wanted.
 if (settings.filter === 'auto' || !localStorage.getItem('defaults171')) { settings.filter = 'original'; try { localStorage.setItem('defaults171', '1'); localStorage.setItem('settings', JSON.stringify(settings)); } catch (e) {} }
+if (!localStorage.getItem('defaults191')) { settings.cam = 'app'; try { localStorage.setItem('defaults191', '1'); localStorage.setItem('settings', JSON.stringify(settings)); } catch (e) {} }
 const saveSettings = () => { try { localStorage.setItem('settings', JSON.stringify(settings)); } catch (e) {} };
 const saveDocs = () => { try { localStorage.setItem('docs', JSON.stringify(docs)); } catch (e) {} };
 function saveOrder() { if (!cur) return; cur.pages = pages.map(p => p.id); cur.updated = Date.now(); saveDocs(); }
