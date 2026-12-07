@@ -754,7 +754,7 @@ function closeLayer(el, ms = 320) {
   return new Promise(r => setTimeout(() => { if (el.classList.contains('out')) { el.hidden = true; el.classList.remove('out'); } r(); }, ms));
 }
 // Bump APP_VERSION (and version.json "web") on every published change.
-const APP_VERSION = '1.7.2';
+const APP_VERSION = '1.7.3';
 const SITE = 'https://jcobwdqw.github.io/pdf-scanner/';
 const WEB_FILES = ['index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const MAX_DIM = 4096; // keeps the full detail of 12-MP phone photos
@@ -1038,10 +1038,12 @@ function applyFilter(src, f) {
       d[j] = d[j + 1] = d[j + 2] = l * (1 + (255 / Math.max(b0, 30) - 1) * wgt) * P / 255;
     }
   }
-  // 2) strengthen strokes before the tone curve: thin or faint letters turn solid black, not grey
-  unsharp(d, w, h, Math.max(1, Math.round(up)), f === 'bw' ? 0.6 : 1.1);
+  // 2) smooth away sensor noise (it breaks strokes into dots), then strengthen the strokes, so
+  //    letters come out solid and clean-edged like print rather than grey and broken
+  unsharp(d, w, h, 1, -1);                                   // amount −1 = plain blur
+  unsharp(d, w, h, Math.max(1, Math.round(up)), f === 'bw' ? 0.6 : 1.2);
   // 3) tone curve [ink point, paper point, gamma]: flat white paper, deep ink, stamps keep colour
-  const [lo, hi, g] = f === 'enhance' ? [0.3, 0.8, 1.35] : f === 'doc' ? [0.32, 0.8, 1.4] : [0.68, 0.8, 1];
+  const [lo, hi, g] = f === 'bw' ? [0.62, 0.76, 1] : [0.5, 0.86, 1];
   for (let j = 0; j < n * 4; j += 4) for (let k = 0; k < 3; k++) d[j + k] = tone(d[j + k] / P, lo, hi, g);
   if (f !== 'bw') despeckle(d, w, h);
   x.putImageData(id, 0, 0);
@@ -2833,6 +2835,13 @@ async function openCamera(retake = null, card = false) {
     const v = $('#camVideo'); v.srcObject = camStream;
     await v.play().catch(() => {});
     const track = camStream.getVideoTracks()[0], caps = track.getCapabilities ? track.getCapabilities() : {};
+    // Some phones (iPhone Safari) start at a low preset; ask for the sharpest the camera offers,
+    // since small letters are only as clear as the pixels behind them.
+    try {
+      const st = track.getSettings ? track.getSettings() : {};
+      if (caps.width && caps.height && caps.width.max && st.width && caps.width.max * caps.height.max > st.width * st.height * 1.3)
+        await track.applyConstraints({ width: { ideal: caps.width.max }, height: { ideal: caps.height.max } });
+    } catch (e) {}
     if (caps.torch) { $('#torchBtn').hidden = false; $('#torchPh').hidden = true; }
     if (caps.zoom && caps.zoom.max >= 2) {
       const zs = [caps.zoom.min || 1, 2, caps.zoom.max >= 3 ? 3 : null].filter((z, i, a) => z && a.indexOf(z) === i);
