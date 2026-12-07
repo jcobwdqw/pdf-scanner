@@ -752,7 +752,7 @@ function closeLayer(el, ms = 320) {
   return new Promise(r => setTimeout(() => { if (el.classList.contains('out')) { el.hidden = true; el.classList.remove('out'); } r(); }, ms));
 }
 // Bump APP_VERSION (and version.json "web") on every published change.
-const APP_VERSION = '1.6.0';
+const APP_VERSION = '1.6.1';
 const SITE = 'https://jcobwdqw.github.io/pdf-scanner/';
 const WEB_FILES = ['index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const MAX_DIM = 4096; // keeps the full detail of 12-MP phone photos
@@ -2696,9 +2696,10 @@ async function openCamera(retake = null, card = false) {
   openLayer($('#cam'));
   requestAnimationFrame(() => { const on = document.querySelector('#modes button.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' }); });
   try {
-    camStream = await navigator.mediaDevices.getUserMedia({ audio: false,
+    // Reuse the camera from earlier in this session, so the phone does not ask for permission again.
+    camStream = unpark() || await navigator.mediaDevices.getUserMedia({ audio: false,
       video: { facingMode: { ideal: 'environment' }, width: { ideal: 4096 }, height: { ideal: 3072 } } });
-    if (!isOpen($('#cam'))) { camStream.getTracks().forEach(t => t.stop()); camStream = null; return; }
+    if (!isOpen($('#cam'))) { park(camStream); camStream = null; return; }
     const v = $('#camVideo'); v.srcObject = camStream;
     await v.play().catch(() => {});
     const track = camStream.getVideoTracks()[0], caps = track.getCapabilities ? track.getCapabilities() : {};
@@ -2836,10 +2837,30 @@ function flyToThumb(v, url, firstShot) {
   ], { duration: 520, easing: SPRING, fill: 'forwards' }).finished.then(() => { g.remove(); t.style.visibility = ''; done(); });
 }
 // Finish: stop the camera, then let the user check and fix every new photo before it is final.
+/* Permission once per session: on close the camera is only paused (tracks disabled, nothing captured);
+   it is switched off for good after 2 minutes unused. iPhone home-screen apps would otherwise ask every time. */
+let parked = null, parkT = 0;
+function park(stream) {
+  if (!stream) return;
+  const t = stream.getVideoTracks()[0];
+  if (torchOn && t) { t.applyConstraints({ advanced: [{ torch: false }] }).catch(() => {}); torchOn = false; }
+  stream.getTracks().forEach(x => { x.enabled = false; });
+  parked = stream; clearTimeout(parkT);
+  parkT = setTimeout(stopParked, 120e3);
+}
+function stopParked() { clearTimeout(parkT); if (parked) parked.getTracks().forEach(t => t.stop()); parked = null; }
+function unpark() {
+  const s = parked; clearTimeout(parkT); parked = null;
+  if (!s || !s.getTracks().every(t => t.readyState === 'live')) { if (s) s.getTracks().forEach(t => t.stop()); return null; }
+  s.getTracks().forEach(t => { t.enabled = true; });
+  const t = s.getVideoTracks()[0], caps = t.getCapabilities ? t.getCapabilities() : {};
+  if (caps.zoom) t.applyConstraints({ advanced: [{ zoom: caps.zoom.min || 1 }] }).catch(() => {});
+  return s;
+}
 async function closeCamera() {
   camRetake = null;
   clearTimeout(liveTimer); cancelAnimationFrame(liveRaf);
-  if (camStream) camStream.getTracks().forEach(t => t.stop());
+  park(camStream);
   camStream = null; $('#camVideo').srcObject = null; liveTarget = liveShow = null;
   if (camPending) { busy('Memproses foto…'); await camQueue; busy(); }
   const card = camCard; camCard = null;
