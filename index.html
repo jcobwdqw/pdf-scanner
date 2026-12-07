@@ -53,6 +53,37 @@
   .acts button:not(:disabled):active{background:#eef2f8}
   .acts .del{color:var(--danger)}
   .acts .ic{width:22px;height:22px}
+  .card{position:relative}
+  .pick{position:absolute;left:4px;top:4px;z-index:1;width:44px;height:44px;display:grid;place-items:center}
+  .pick span{width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+  .pick .ic{width:20px;height:20px}
+  .card.off .pick span{background:rgba(255,255,255,.9);color:transparent;border-color:#98a2b3}
+  .card.off .thumb img{opacity:.4}
+  .card.off .num{color:var(--muted)}
+  .selbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-4px 0 12px;font-size:14px;color:var(--muted)}
+  .selbar b{color:var(--ink)}
+  .selbar button{color:var(--accent);font-weight:600;font-size:14px;padding:8px 10px;margin-right:-10px;border-radius:8px}
+  .selbar button:active{background:#eaf0fd}
+
+  /* In-app camera for taking many photos in a row */
+  #cam{position:fixed;inset:0;z-index:35;background:#000;color:#fff;display:flex;flex-direction:column}
+  #cam[hidden]{display:none}
+  #camVideo{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}
+  .camtop{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 14px) 16px 14px;text-align:center;font-size:14px;background:linear-gradient(rgba(0,0,0,.55),transparent);pointer-events:none}
+  .cambar{display:flex;align-items:center;justify-content:space-between;padding:18px 20px calc(22px + env(safe-area-inset-bottom));background:#000}
+  .camside{width:88px;display:flex;justify-content:center}
+  .camthumb{position:relative;width:56px;height:56px;border-radius:10px;overflow:hidden;border:2px solid #fff;background:#222}
+  .camthumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .camthumb b{position:absolute;right:2px;bottom:2px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:var(--accent);font-size:12.5px;display:grid;place-items:center}
+  .snap{width:76px;height:76px;border-radius:50%;background:#fff;border:5px solid rgba(255,255,255,.35);background-clip:padding-box;transition:transform .08s}
+  .snap:active{transform:scale(.9)}
+  .camdone{min-width:88px;height:44px;padding:0 14px;border-radius:999px;background:#262d38;color:#fff;font-weight:600;font-size:15px}
+  .camdone.go{background:var(--accent)}
+  .cammsg{position:absolute;left:24px;right:24px;top:30%;text-align:center;background:#162033;border-radius:16px;padding:20px}
+  .cammsg p{margin:0 0 14px;line-height:1.5}
+  .cammsg .btn{display:flex}
+  #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
+  #flash.on{opacity:.7;transition:none}
 
   /* Bottom navigation with a round shutter button, like common scanner apps */
   .bar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:flex-end;padding:6px 12px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);box-shadow:0 -2px 12px rgba(16,24,40,.06)}
@@ -108,7 +139,7 @@
   .tool:active{background:#262d38}
   .tool .ic{width:26px;height:26px}
   .hint{font-size:12.5px;color:#8b95a7;text-align:center;margin:0 0 10px}
-  #editor[data-step=filter] #crop,#editor[data-step=filter] #resetBtn,#editor[data-step=filter] .hint{display:none}
+  #editor[data-step=filter] #crop,#editor[data-step=filter] #resetBtn,#editor[data-step=filter] #autoBtn,#editor[data-step=filter] .hint{display:none}
   #editor[data-step=crop] #filters{display:none}
 
   /* Export sheet */
@@ -122,9 +153,17 @@
   .field select{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23667085' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center}
   .row{display:flex;gap:10px;margin-top:8px}
   .result{background:#ecfdf3;border:1px solid #abefc6;color:#067647;border-radius:12px;padding:12px;margin:4px 0 6px}
-  .result p{margin:0 0 4px;font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px}
-  .result p .ic{color:#d92d20;width:28px;height:28px}
-  .result p span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .phead{display:flex;align-items:center;justify-content:space-between;margin:-4px -8px 12px 0}
+  .phead h3{margin:0}
+  .pclose{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
+  .pclose:active{background:#eef2f8}
+  .btn.full{width:100%;flex:none;margin-top:10px}
+  .pdfcard{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:#f8fafc;margin-bottom:6px}
+  .pdfcard .ic{width:42px;height:42px;color:#d92d20}
+  .pdfcard div{min-width:0}
+  .pdfcard b{display:block;font-size:15px;overflow-wrap:anywhere}
+  .pdfcard span{font-size:13px;color:var(--muted)}
+  .linkbtn{display:block;margin:12px auto 0;padding:8px 12px;color:var(--accent);font-weight:600;font-size:14px}
 
   /* Update banner */
   .upd{position:fixed;left:12px;right:12px;bottom:calc(104px + env(safe-area-inset-bottom));z-index:50;max-width:520px;margin:0 auto;background:#162033;color:#fff;border-radius:16px;padding:12px 8px 12px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);animation:up .25s ease-out}
@@ -149,15 +188,16 @@
   <i class="ic logo" data-ic="scanner"></i>
   <h1>PDF Scanner</h1><span class="count" id="count"></span>
   <span class="sp"></span>
-  <button id="clearBtn" class="hbtn" aria-label="Hapus semua halaman" title="Hapus semua" hidden><i class="ic" data-ic="deleteAll"></i></button>
+  <button id="clearBtn" class="hbtn" aria-label="Hapus halaman yang dipilih" title="Hapus yang dipilih" hidden><i class="ic" data-ic="deleteAll"></i></button>
 </header>
 
 <main>
   <div id="empty" class="empty">
     <i class="ic" data-ic="scanner"></i>
     <h2>Belum ada halaman</h2>
-    <p>Ketuk <b>Kamera</b> untuk memotret dokumen atau <b>Galeri</b> untuk memilih foto. Atur sudut, pilih filter, lalu gabungkan semua halaman menjadi satu PDF.</p>
+    <p>Ketuk <b>Kamera</b> untuk memotret dokumen (bisa beberapa kali berturut-turut) atau <b>Galeri</b> untuk memilih foto. Tepi dokumen dipotong otomatis. Pilih halaman yang mau dipakai, lalu ketuk <b>Ekspor</b>.</p>
   </div>
+  <div id="selbar" class="selbar" hidden><span id="selInfo"></span><button id="selAll"></button></div>
   <div id="grid" class="grid"></div>
   <p class="ver" id="ver"></p>
 </main>
@@ -172,13 +212,28 @@
 <nav class="bar">
   <label for="galIn" class="navbtn" role="button"><i class="ic" data-ic="gallery"></i>Galeri</label>
   <div class="shutwrap">
-    <label for="camIn" class="shutter" role="button" aria-label="Kamera"><i class="ic" data-ic="camera"></i></label>
+    <button id="camBtn" class="shutter" aria-label="Kamera"><i class="ic" data-ic="camera"></i></button>
     Kamera
   </div>
-  <button id="pdfBtn" class="navbtn" disabled><i class="ic" data-ic="pdf"></i>Buat PDF</button>
+  <button id="pdfBtn" class="navbtn" disabled><i class="ic" data-ic="pdf"></i><span id="pdfLbl">Ekspor</span></button>
 </nav>
 <input id="camIn" class="sr" type="file" accept="image/*" capture="environment">
 <input id="galIn" class="sr" type="file" accept="image/*" multiple>
+
+<section id="cam" aria-modal="true" hidden>
+  <video id="camVideo" playsinline muted autoplay poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video>
+  <div class="camtop" id="camHint">Arahkan ke dokumen lalu tekan tombol putih. Bisa foto berkali-kali.</div>
+  <div id="camMsg" class="cammsg" hidden>
+    <p>Kamera tidak bisa dibuka di sini. Izinkan akses kamera, atau pakai aplikasi kamera HP.</p>
+    <label for="camIn" class="btn primary" role="button">Pakai kamera HP</label>
+  </div>
+  <div id="flash"></div>
+  <div class="cambar">
+    <div class="camside"><div class="camthumb" id="camThumb" hidden><img alt=""><b id="camCount"></b></div></div>
+    <button id="snapBtn" class="snap" aria-label="Ambil foto"></button>
+    <div class="camside"><button id="camDone" class="camdone">Tutup</button></div>
+  </div>
+</section>
 
 <section id="editor" data-step="crop" aria-modal="true">
   <div class="etop">
@@ -199,6 +254,7 @@
     <div id="filters" class="fstrip"></div>
     <div class="tools">
       <button id="rotBtn" class="tool"><i class="ic" data-ic="rotate"></i>Putar</button>
+      <button id="autoBtn" class="tool"><i class="ic" data-ic="auto"></i>Otomatis</button>
       <button id="resetBtn" class="tool"><i class="ic" data-ic="fullscreen"></i>Seluruh foto</button>
     </div>
   </div>
@@ -206,24 +262,30 @@
 
 <div id="sheet" class="overlay" hidden>
   <div class="panel" role="dialog" aria-labelledby="sheetTitle">
-    <h3 id="sheetTitle">Buat PDF</h3>
-    <label class="field">Nama file<input id="fname" autocomplete="off"></label>
-    <label class="field">Ukuran halaman
-      <select id="psize"><option value="a4">A4</option><option value="letter">Letter</option><option value="fit">Sesuai gambar</option></select>
-    </label>
-    <label class="field">Kualitas
-      <select id="quality"><option value="high">Tinggi</option><option value="medium" selected>Sedang (disarankan)</option><option value="small">Kecil (hemat ukuran)</option></select>
-    </label>
-    <div id="result" class="result" hidden>
-      <p><i class="ic" data-ic="pdfFile"></i><span id="resInfo"></span></p>
-      <div class="row">
-        <button id="shareBtn" class="btn primary"><i class="ic" data-ic="share"></i>Bagikan</button>
-        <button id="dlBtn" class="btn ghost"><i class="ic" data-ic="download"></i>Simpan ke HP</button>
-      </div>
+    <div class="phead">
+      <h3 id="sheetTitle">Ekspor PDF</h3>
+      <button id="closeSheet" class="pclose" aria-label="Tutup"><i class="ic" data-ic="close"></i></button>
     </div>
-    <div class="row">
-      <button id="closeSheet" class="btn ghost">Tutup</button>
-      <button id="buildBtn" class="btn primary">Buat PDF</button>
+    <!-- Step 1: settings → one action only -->
+    <div id="stepSettings">
+      <label class="field">Nama file<input id="fname" autocomplete="off"></label>
+      <label class="field">Ukuran halaman
+        <select id="psize"><option value="a4">A4</option><option value="letter">Letter</option><option value="fit">Sesuai gambar</option></select>
+      </label>
+      <label class="field">Kualitas
+        <select id="quality"><option value="high">Tinggi</option><option value="medium" selected>Sedang (disarankan)</option><option value="small">Kecil (hemat ukuran)</option></select>
+      </label>
+      <button id="buildBtn" class="btn primary full">Buat PDF</button>
+    </div>
+    <!-- Step 2: the finished PDF → what to do with it -->
+    <div id="stepResult" hidden>
+      <div class="pdfcard">
+        <i class="ic" data-ic="pdfFile"></i>
+        <div><b id="resName"></b><span id="resMeta"></span></div>
+      </div>
+      <button id="shareBtn" class="btn primary full"><i class="ic" data-ic="share"></i>Bagikan</button>
+      <button id="dlBtn" class="btn ghost full"><i class="ic" data-ic="download"></i>Simpan ke HP</button>
+      <button id="editSettings" class="linkbtn">Ubah nama atau ukuran</button>
     </div>
   </div>
 </div>
@@ -235,7 +297,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 // Bump APP_VERSION (and version.json "web") on every published change.
-const APP_VERSION = '1.1.4';
+const APP_VERSION = '1.2.0';
 const SITE = 'https://jcobwdqw.github.io/pdf-scanner/';
 const WEB_FILES = ['index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const MAX_DIM = 2400;
@@ -254,6 +316,7 @@ const ICONS = {
   edit:'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z',
   rotate:'M15.55 5.55 11 1v3.07C7.06 4.56 4 7.92 4 12s3.05 7.44 7 7.93v-2.02c-2.84-.48-5-2.94-5-5.91s2.16-5.43 5-5.91V10l4.55-4.45zM19.93 11c-.17-1.39-.72-2.73-1.62-3.89l-1.42 1.42c.54.75.88 1.6 1.02 2.47h2.02zM13 17.9v2.02c1.39-.17 2.74-.71 3.9-1.61l-1.44-1.44c-.75.54-1.59.89-2.46 1.03zm3.89-2.42 1.42 1.41c.9-1.16 1.45-2.5 1.62-3.89h-2.02c-.14.87-.48 1.72-1.02 2.48z',
   fullscreen:'M3 5v4h2V5h4V3H5c-1.1 0-2 .9-2 2zm2 10H3v4c0 1.1.9 2 2 2h4v-2H5v-4zm14 4h-4v2h4c1.1 0 2-.9 2-2v-4h-2v4zm0-16h-4v2h4v4h2V5c0-1.1-.9-2-2-2z',
+  auto:'M7.5 5.6 10 7 8.6 4.5 10 2 7.5 3.4 5 2l1.4 2.5L5 7zm12 9.8L17 14l1.4 2.5L17 19l2.5-1.4L22 19l-1.4-2.5L22 14zM22 2l-2.5 1.4L17 2l1.4 2.5L17 7l2.5-1.4L22 7l-1.4-2.5zm-7.63 5.29a.996.996 0 0 0-1.41 0L1.29 18.96a.996.996 0 0 0 0 1.41l2.34 2.34c.39.39 1.02.39 1.41 0L16.7 11.05a.996.996 0 0 0 0-1.41l-2.33-2.35zm-1.03 5.49-2.12-2.12 2.44-2.44 2.12 2.12-2.44 2.44z',
   close:'M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
   back:'M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z',
   check:'M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z',
@@ -264,7 +327,8 @@ const ICONS = {
 const ic = name => `<i class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name]}"/></svg></i>`;
 document.querySelectorAll('[data-ic]').forEach(el => { el.outerHTML = ic(el.dataset.ic).replace('class="ic"', `class="${el.className}"`); });
 
-let pages = [];   // {id, srcBlob, outBlob, thumbBlob, outW, outH, corners, filter, thumbUrl}
+let pages = [];   // {id, srcBlob, outBlob, thumbBlob, outW, outH, corners, filter, sel, thumbUrl}
+const isSel = p => p.sel !== false; // ticked = goes into the PDF (older pages count as ticked)
 let draft = null; // editor state
 let lastPdf = null;
 
@@ -456,7 +520,10 @@ function applyFilter(src, f) {
   for (let i = 0, j = 0; i < n; i++, j += 4) {
     let r = d[j], g = d[j + 1], b = d[j + 2];
     if (f === 'gray') { d[j] = d[j + 1] = d[j + 2] = 0.299 * r + 0.587 * g + 0.114 * b; continue; }
-    const k = 250 / Math.max(bg[i], 40);
+    // Brighten only where the "paper" estimate is paper-like; dark surroundings
+    // (table, floor) are left alone instead of being blown out to orange/white.
+    const b0 = bg[i], t = (b0 - 80) / 70, wgt = t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
+    const k = 1 + (250 / Math.max(b0, 40) - 1) * wgt;
     if (f === 'enhance') {
       r *= k; g *= k; b *= k;
       const l = 0.299 * r + 0.587 * g + 0.114 * b;
@@ -472,18 +539,114 @@ function applyFilter(src, f) {
   return c;
 }
 
+/* ---------------- automatic document edge detection ----------------
+   Paper is usually the largest bright, low-colour region. Threshold a small copy
+   (Otsu), keep the largest connected blob, and take its 4 extreme points.
+   Returns null when unsure, so the caller falls back to the whole photo. */
+function detectQuad(d, w, h) {
+  const n = w * h, score = new Uint8ClampedArray(n), hist = new Uint32Array(256);
+  for (let i = 0, j = 0; i < n; i++, j += 4) {
+    const r = d[j], g = d[j + 1], b = d[j + 2];
+    const mx = r > g ? (r > b ? r : b) : (g > b ? g : b), mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+    score[i] = 0.299 * r + 0.587 * g + 0.114 * b - 0.6 * (mx - mn);
+    hist[score[i]]++;
+  }
+  // Otsu threshold
+  let sum = 0; for (let t = 0; t < 256; t++) sum += t * hist[t];
+  let sB = 0, wB = 0, best = -1, thr = 128;
+  for (let t = 0; t < 256; t++) {
+    wB += hist[t]; if (!wB) continue;
+    const wF = n - wB; if (!wF) break;
+    sB += t * hist[t];
+    const mB = sB / wB, mF = (sum - sB) / wF, v = wB * wF * (mB - mF) * (mB - mF);
+    if (v > best) { best = v; thr = t; }
+  }
+  // Connected components (4-neighbour flood fill) on one side of the threshold.
+  // A blob touching 3+ photo edges, or two opposite edges, is background (table/wall), not the sheet.
+  const lab = new Int32Array(n), stack = new Int32Array(n);
+  function pick(bright) {
+    lab.fill(0);
+    const on = p => bright ? score[p] > thr : score[p] <= thr;
+    let bestLab = 0, bestSize = 0, cur = 0;
+    for (let s = 0; s < n; s++) {
+      if (lab[s] || !on(s)) continue;
+      cur++; let top = 0, size = 0, eT = 0, eB = 0, eL = 0, eR = 0;
+      stack[top++] = s; lab[s] = cur;
+      while (top) {
+        const p = stack[--top]; size++;
+        const x = p % w, y = (p - x) / w;
+        if (y === 0) eT++; if (y === h - 1) eB++; if (x === 0) eL++; if (x === w - 1) eR++;
+        if (x > 0 && !lab[p - 1] && on(p - 1)) { lab[p - 1] = cur; stack[top++] = p - 1; }
+        if (x < w - 1 && !lab[p + 1] && on(p + 1)) { lab[p + 1] = cur; stack[top++] = p + 1; }
+        if (y > 0 && !lab[p - w] && on(p - w)) { lab[p - w] = cur; stack[top++] = p - w; }
+        if (y < h - 1 && !lab[p + w] && on(p + w)) { lab[p + w] = cur; stack[top++] = p + w; }
+      }
+      const T = eT > w * 0.15, B = eB > w * 0.15, L = eL > h * 0.15, R = eR > h * 0.15;
+      const bg = (T + B + L + R >= 3) || (T && B) || (L && R); // spans the photo = table/wall band
+      if (!bg && size > bestSize) { bestSize = size; bestLab = cur; }
+    }
+    return bestSize >= n * 0.12 ? { bestLab, bestSize } : null;
+  }
+  // Bright paper first, then darker paper on a bright table. `lab` keeps the labels of the pick that succeeded.
+  const found = pick(true) || pick(false);
+  if (!found) return null;
+  const { bestLab, bestSize } = found;
+  // extreme points: top-left = min(x+y), bottom-right = max(x+y), top-right = max(x-y), bottom-left = min(x-y)
+  let tl, tr, br, bl, a = 1e9, b2 = -1e9, c = -1e9, e = 1e9;
+  for (let p = 0; p < n; p++) {
+    if (lab[p] !== bestLab) continue;
+    const x = p % w, y = (p - x) / w;
+    if (x + y < a) { a = x + y; tl = { x, y }; }
+    if (x + y > b2) { b2 = x + y; br = { x, y }; }
+    if (x - y > c) { c = x - y; tr = { x, y }; }
+    if (x - y < e) { e = x - y; bl = { x, y }; }
+  }
+  const q = [tl, tr, br, bl].map(p => ({ x: p.x + 0.5, y: p.y + 0.5 }));
+  let area = 0;
+  for (let i = 0; i < 4; i++) { const p = q[i], o = q[(i + 1) % 4]; area += p.x * o.y - o.x * p.y; }
+  area = Math.abs(area) / 2;
+  // reject: almost the whole photo (nothing to crop), too small, or blob doesn't fill the quad (not a sheet)
+  if (area > n * 0.96 || area < n * 0.12 || bestSize / area < 0.7) return null;
+  return q;
+}
+function detectDocument(src) {
+  try {
+    const S = 220, s = S / Math.max(src.width, src.height);
+    const w = Math.max(16, Math.round(src.width * s)), h = Math.max(16, Math.round(src.height * s));
+    const small = drawScaled(src, w, h);
+    const q = detectQuad(ctx2d(small).getImageData(0, 0, w, h).data, w, h);
+    if (!q) return fullCorners(src);
+    const fx = src.width / w, fy = src.height / h;
+    return q.map(p => ({ x: clamp(p.x * fx, 0, src.width), y: clamp(p.y * fy, 0, src.height) }));
+  } catch (e) { console.warn('detect', e); return fullCorners(src); }
+}
+// Crop + straighten + filter a fresh photo in one go (camera burst & gallery batch).
+async function addAutoPage(src) {
+  const corners = detectDocument(src);
+  await commitPage(null, src, corners, 'enhance', applyFilter(warp(src, corners), 'enhance'));
+}
+
 /* ---------------- page list ---------------- */
 function render() {
   const g = $('#grid'); g.innerHTML = '';
   $('#empty').hidden = pages.length > 0;
+  const nSel = pages.filter(isSel).length, all = nSel === pages.length;
   $('#count').textContent = pages.length ? `· ${pages.length} hal.` : '';
-  $('#pdfBtn').disabled = !pages.length;
-  $('#clearBtn').hidden = !pages.length;
+  $('#selbar').hidden = !pages.length;
+  $('#selInfo').innerHTML = `<b>${nSel}</b> dari ${pages.length} halaman dipilih`;
+  $('#selAll').textContent = all ? 'Batal pilih' : 'Pilih semua';
+  $('#pdfBtn').disabled = !nSel;
+  $('#pdfLbl').textContent = nSel && !all ? `Ekspor (${nSel})` : 'Ekspor';
+  $('#clearBtn').hidden = !nSel;
+  $('#clearBtn').setAttribute('aria-label', `Hapus ${nSel} halaman yang dipilih`);
+  let k = 0;
   pages.forEach((p, i) => {
-    const card = document.createElement('div');
-    card.className = 'card';
-    card.innerHTML = `<button class="thumb" data-act="edit" aria-label="Edit halaman ${i + 1}"><img alt=""><span class="badge">${ic('edit')}</span></button>
-      <div class="meta"><span class="num">${i + 1}</span><div class="acts">
+    const on = isSel(p), card = document.createElement('div');
+    card.className = 'card' + (on ? '' : ' off');
+    // number = page number inside the PDF; unticked pages are skipped
+    card.innerHTML = `<button class="pick" data-act="sel" aria-pressed="${on}" aria-label="Pakai halaman ini di PDF"><span>${ic('check')}</span></button>
+      <button class="thumb" data-act="edit" aria-label="Edit halaman ${i + 1}"><img alt=""><span class="badge">${ic('edit')}</span></button>
+      <div class="meta"><span class="num">${on ? ++k : '–'}</span><div class="acts">
         <button data-act="left" aria-label="Geser ke kiri" ${i ? '' : 'disabled'}>${ic('left')}</button>
         <button data-act="right" aria-label="Geser ke kanan" ${i < pages.length - 1 ? '' : 'disabled'}>${ic('right')}</button>
         <button data-act="del" class="del" aria-label="Hapus">${ic('delete')}</button></div></div>`;
@@ -504,6 +667,9 @@ async function pageAction(act, i) {
     saveOrder(); render(); safe(DB.del(p.id));
   } else if (act === 'edit') {
     openEditor(pages[i]);
+  } else if (act === 'sel') {
+    const p = pages[i]; p.sel = !isSel(p);
+    render(); safe(DB.put(p));
   }
   lastPdf = null;
 }
@@ -519,7 +685,7 @@ async function commitPage(rec, src, corners, filter, out) {
   rec.thumbBlob = await toBlob(drawScaled(out, tw, th), 0.8);
   if (rec.thumbUrl) URL.revokeObjectURL(rec.thumbUrl);
   rec.thumbUrl = URL.createObjectURL(rec.thumbBlob);
-  if (isNew) pages.push(rec);
+  if (isNew) { rec.sel = true; pages.push(rec); }
   saveOrder(); lastPdf = null;
   safe(DB.put(rec));
 }
@@ -538,11 +704,11 @@ async function importFiles(fileList) {
     await nextFrame();
     try {
       const src = await blobToCanvas(files[i]);
-      await commitPage(null, src, fullCorners(src), 'enhance', applyFilter(src, 'enhance'));
+      await addAutoPage(src);
     } catch (e) { console.warn(e); toast(`Foto ${i + 1} gagal dibaca`); }
   }
   busy(); render();
-  toast(`${files.length} halaman ditambahkan. Ketuk halaman untuk memotong.`);
+  toast(`${files.length} halaman ditambahkan. Ketuk halaman untuk mengatur potongan.`);
 }
 
 /* ---------------- editor ---------------- */
@@ -550,7 +716,7 @@ async function openEditor(rec, src) {
   try {
     busy('Membuka…');
     if (!src) src = await blobToCanvas(rec.srcBlob);
-    draft = { rec, src, corners: rec ? rec.corners.map(p => ({ ...p })) : fullCorners(src), filter: rec ? rec.filter : 'enhance', warped: null, out: null };
+    draft = { rec, src, corners: rec ? rec.corners.map(p => ({ ...p })) : detectDocument(src), filter: rec ? rec.filter : 'enhance', warped: null, out: null };
     $('#editor').classList.add('open');
     document.body.classList.add('noscroll');
     busy();
@@ -567,7 +733,7 @@ function setStep(step) {
   $('#editor').dataset.step = step;
   const crop = step === 'crop';
   $('#edTitle').textContent = crop ? 'Potong' : 'Filter';
-  $('#nextBtn').innerHTML = crop ? `Lanjut${ic('right')}` : `${ic('check')}Simpan`;
+  $('#nextBtn').innerHTML = crop ? `Lanjut${ic('right')}` : `${ic('check')}Selesai`;
   $('#nextBtn').classList.toggle('save', !crop);
   $('#backBtn').innerHTML = ic(crop ? 'close' : 'back');
   $('#backBtn').setAttribute('aria-label', crop ? 'Batal' : 'Kembali');
@@ -675,6 +841,12 @@ $('#filters').addEventListener('click', async e => {
 });
 $('#rotBtn').onclick = () => draft && rotate();
 $('#resetBtn').onclick = () => { if (draft) { draft.corners = fullCorners(draft.src); drawCrop(); } };
+$('#autoBtn').onclick = () => {
+  if (!draft) return;
+  const c = detectDocument(draft.src);
+  if (c.every((p, i) => p.x === fullCorners(draft.src)[i].x && p.y === fullCorners(draft.src)[i].y)) toast('Tepi dokumen tidak ditemukan. Geser titik biru secara manual.');
+  draft.corners = c; drawCrop();
+};
 $('#backBtn').onclick = () => {
   if (!draft) return;
   if (draft.step === 'filter') setStep('crop'); else closeEditor();
@@ -733,19 +905,26 @@ function defaultName() {
 function fileName() {
   return (($('#fname').value || '').trim().replace(/\.pdf$/i, '').replace(/[\\/:*?"<>|]+/g, '_') || defaultName()) + '.pdf';
 }
+function sheetStep(result) {
+  $('#stepSettings').hidden = result;
+  $('#stepResult').hidden = !result;
+  $('#sheetTitle').textContent = result ? 'PDF siap' : 'Ekspor PDF';
+}
 function openSheet() {
   $('#fname').value = defaultName();
-  $('#result').hidden = true; lastPdf = null;
+  lastPdf = null;
+  sheetStep(false);
   $('#sheet').hidden = false;
 }
 async function buildFromPages() {
-  const q = $('#quality').value, size = $('#psize').value, items = [];
+  const q = $('#quality').value, size = $('#psize').value, items = [], list = pages.filter(isSel);
+  if (!list.length) return;
   busy('Membuat PDF…');
   try {
-    for (let i = 0; i < pages.length; i++) {
-      busy(`Menyiapkan halaman ${i + 1} dari ${pages.length}…`);
+    for (let i = 0; i < list.length; i++) {
+      busy(`Menyiapkan halaman ${i + 1} dari ${list.length}…`);
       await nextFrame();
-      const p = pages[i];
+      const p = list[i];
       let blob = p.outBlob, w = p.outW, h = p.outH;
       if (q !== 'high') {
         const c = await blobToCanvas(blob, q === 'medium' ? 1800 : 1240);
@@ -756,9 +935,13 @@ async function buildFromPages() {
     }
     const pdf = buildPdf(items, size), name = fileName();
     lastPdf = { blob: pdf, name, file: new File([pdf], name, { type: 'application/pdf' }) };
-    $('#resInfo').textContent = `${name} · ${pages.length} hal. · ${fmtSize(pdf.size)}`;
-    $('#shareBtn').hidden = !NATIVE && !(navigator.canShare && navigator.canShare({ files: [lastPdf.file] }));
-    $('#result').hidden = false;
+    $('#resName').textContent = name;
+    $('#resMeta').textContent = `${list.length} halaman · ${fmtSize(pdf.size)}`;
+    const canShare = NATIVE || !!(navigator.canShare && navigator.canShare({ files: [lastPdf.file] }));
+    $('#shareBtn').hidden = !canShare;
+    $('#dlBtn').classList.toggle('primary', !canShare);
+    $('#dlBtn').classList.toggle('ghost', canShare);
+    sheetStep(true);
   } catch (e) { alert('Gagal membuat PDF: ' + e.message); }
   busy();
 }
@@ -782,7 +965,8 @@ async function nativeShare(pdf) {
   try {
     const uri = await nativeWrite(pdf, 'CACHE');
     busy();
-    await Capacitor.Plugins.Share.share({ title: pdf.name, files: [uri], dialogTitle: 'Bagikan / simpan PDF' });
+    // Only the file — a title/text would be sent along as a chat caption (e.g. WhatsApp).
+    await Capacitor.Plugins.Share.share({ files: [uri], dialogTitle: 'Bagikan PDF' });
   } catch (e) { busy(); if (!/cancel/i.test(e.message || '')) alert('Gagal membagikan: ' + e.message); }
 }
 async function nativeSave(pdf) {
@@ -806,25 +990,96 @@ $('#pdfBtn').onclick = openSheet;
 $('#closeSheet').onclick = () => { $('#sheet').hidden = true; };
 $('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') $('#sheet').hidden = true; });
 $('#buildBtn').onclick = buildFromPages;
-['#psize', '#quality', '#fname'].forEach(s => $(s).addEventListener('input', () => { $('#result').hidden = true; lastPdf = null; }));
+$('#editSettings').onclick = () => { lastPdf = null; sheetStep(false); };
 // Share must run directly in the tap handler (iOS requirement), so the PDF is built first.
 $('#shareBtn').onclick = async () => {
   if (!lastPdf) return;
   if (NATIVE) return nativeShare(lastPdf);
-  try { await navigator.share({ files: [lastPdf.file], title: lastPdf.name }); }
+  try { await navigator.share({ files: [lastPdf.file] }); } // file only, no caption
   catch (e) { if (e.name !== 'AbortError') download(lastPdf.blob, lastPdf.name); }
 };
 $('#dlBtn').onclick = () => lastPdf && download(lastPdf.blob, lastPdf.name);
 
 /* ---------------- wiring & start ---------------- */
 ['#camIn', '#galIn'].forEach(s => $(s).addEventListener('change', e => {
-  const files = e.target.files; importFiles(files).finally(() => { e.target.value = ''; });
+  const files = e.target.files;
+  if (!$('#cam').hidden) closeCamera();
+  importFiles(files).finally(() => { e.target.value = ''; });
 }));
-$('#clearBtn').onclick = async () => {
-  if (!confirm('Hapus semua halaman?')) return;
-  pages.forEach(p => URL.revokeObjectURL(p.thumbUrl));
-  pages = []; lastPdf = null; saveOrder(); render(); safe(DB.clear());
+$('#selAll').onclick = () => {
+  const v = !pages.every(isSel);
+  pages.forEach(p => { if (isSel(p) !== v) { p.sel = v; safe(DB.put(p)); } });
+  render();
 };
+$('#clearBtn').onclick = async () => {
+  const del = pages.filter(isSel);
+  if (!del.length) return;
+  const all = del.length === pages.length;
+  if (!confirm(all ? `Hapus semua ${del.length} halaman?` : `Hapus ${del.length} halaman yang dipilih?`)) return;
+  del.forEach(p => { URL.revokeObjectURL(p.thumbUrl); safe(DB.del(p.id)); });
+  pages = pages.filter(p => !isSel(p)); lastPdf = null; saveOrder(); render();
+};
+
+/* ---------------- camera: many photos in a row ---------------- */
+let camStream = null, camQueue = Promise.resolve(), camShots = 0, camPending = 0;
+function updCam() {
+  $('#camThumb').hidden = !camShots;
+  $('#camCount').textContent = camShots;
+  $('#camDone').textContent = camShots ? 'Selesai' : 'Tutup';
+  $('#camDone').classList.toggle('go', camShots > 0);
+}
+async function openCamera() {
+  // No camera API (old browser): use the phone's camera app, one photo at a time.
+  if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { $('#camIn').click(); return; }
+  camShots = 0; updCam();
+  $('#camMsg').hidden = true;
+  $('#cam').hidden = false;
+  document.body.classList.add('noscroll');
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({ audio: false,
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 2560 }, height: { ideal: 1920 } } });
+    if ($('#cam').hidden) { camStream.getTracks().forEach(t => t.stop()); camStream = null; return; }
+    const v = $('#camVideo'); v.srcObject = camStream;
+    await v.play().catch(() => {});
+  } catch (e) { console.warn('camera', e); $('#camMsg').hidden = false; }
+}
+function snap() {
+  const v = $('#camVideo');
+  if (!camStream || !v.videoWidth) return;
+  const c = mkCanvas(v.videoWidth, v.videoHeight);
+  c.getContext('2d').drawImage(v, 0, 0);
+  const f = $('#flash'); f.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => f.classList.remove('on')));
+  if (navigator.vibrate) navigator.vibrate(30);
+  camShots++; camPending++;
+  const tw = 112, th = Math.round(c.height * tw / c.width);
+  $('#camThumb img').src = drawScaled(c, tw, th).toDataURL('image/jpeg', 0.7);
+  updCam();
+  // crop + straighten + enhance in the background, one photo after another
+  camQueue = camQueue.then(() => addAutoPage(c))
+    .catch(e => { console.warn(e); toast('Satu foto gagal diproses'); })
+    .finally(() => { camPending--; });
+}
+async function closeCamera() {
+  if (camStream) camStream.getTracks().forEach(t => t.stop());
+  camStream = null; $('#camVideo').srcObject = null;
+  if (camPending) { busy('Memproses foto…'); await camQueue; busy(); }
+  $('#cam').hidden = true;
+  if (!$('#editor').classList.contains('open')) document.body.classList.remove('noscroll');
+  render();
+  if (camShots) toast(`${camShots} halaman ditambahkan. Ketuk halaman untuk mengatur potongan.`);
+  camShots = 0;
+}
+$('#camBtn').onclick = openCamera;
+$('#snapBtn').onclick = snap;
+$('#camDone').onclick = closeCamera;
+
+/* Android back button: close what is open, step by step. */
+if (NATIVE && Capacitor.Plugins.App) Capacitor.Plugins.App.addListener('backButton', () => {
+  if (!$('#cam').hidden) closeCamera();
+  else if ($('#editor').classList.contains('open')) $('#backBtn').click();
+  else if (!$('#sheet').hidden) $('#sheet').hidden = true;
+  else Capacitor.Plugins.App.exitApp();
+});
 
 /* ---------------- auto-update ----------------
    version.json on the site says which versions are published:
