@@ -95,7 +95,7 @@
   /* Filter strip: live thumbnail of the page with each effect */
   .fstrip{display:flex;gap:12px;overflow-x:auto;padding:2px 4px 12px;scrollbar-width:none}
   .fstrip::-webkit-scrollbar{display:none}
-  .fopt{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;width:70px;color:#9aa4b5;font-size:12px;line-height:1.2;text-align:center}
+  .fopt{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;width:74px;white-space:nowrap;color:#9aa4b5;font-size:12px;line-height:1.2;text-align:center}
   .fopt .pv{display:block;position:relative;width:70px;height:90px;border-radius:10px;overflow:hidden;background:#262d38;outline:2.5px solid transparent;outline-offset:1px}
   .fopt canvas{width:100%;height:100%;display:block}
   .fopt.on{color:#fff;font-weight:600}
@@ -235,7 +235,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 // Bump APP_VERSION (and version.json "web") on every published change.
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.1.1';
 const SITE = 'https://jcobwdqw.github.io/pdf-scanner/';
 const WEB_FILES = ['index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const MAX_DIM = 2400;
