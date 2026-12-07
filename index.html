@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>PDF Scanner</title>
+<meta name="theme-color" content="#2563eb">
+<meta name="description" content="Scan dokumen dengan kamera dan simpan sebagai PDF. Berjalan di Android & iOS, bisa offline.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PDF Scanner">
+<style>
+  :root{--bg:#f3f5f9;--card:#fff;--ink:#162033;--muted:#667085;--line:#e3e7ef;--accent:#2563eb;--accent-d:#1d4ed8;--danger:#dc2626}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none!important}
+  html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
+  body.noscroll{overflow:hidden}
+  button,select,input{font:inherit;color:inherit}
+  button{cursor:pointer;border:0;background:none}
+  button:disabled{opacity:.4;cursor:default}
+  .sr{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+
+  header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;background:var(--accent);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+  header h1{font-size:19px;margin:0;font-weight:700;letter-spacing:.2px}
+  header .count{font-size:13px;opacity:.85;margin-left:2px}
+  header .sp{flex:1}
+  .hbtn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff}
+  .hbtn:active{background:rgba(255,255,255,.18)}
+  .ic{display:inline-block;width:24px;height:24px;flex:none;line-height:0}
+  .ic svg{width:100%;height:100%;fill:currentColor;display:block}
+  header .logo{width:28px;height:28px}
+
+  main{padding:16px 16px calc(120px + env(safe-area-inset-bottom));max-width:960px;margin:0 auto}
+  .empty{text-align:center;color:var(--muted);padding:56px 20px}
+  .empty .ic{width:96px;height:96px;color:#b8c3d8}
+  .empty h2{color:var(--ink);font-size:19px;margin:14px 0 8px}
+  .empty p{max-width:360px;margin:0 auto;line-height:1.5;font-size:15px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}
+  .card{background:var(--card);border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(16,24,40,.1);display:flex;flex-direction:column}
+  .thumb{position:relative;display:block;padding:8px;background:#e9edf4;aspect-ratio:3/4;width:100%}
+  .thumb .badge{position:absolute;right:12px;bottom:12px;width:32px;height:32px;border-radius:50%;background:rgba(22,32,51,.78);color:#fff;display:grid;place-items:center}
+  .thumb .badge .ic{width:17px;height:17px}
+  .thumb img{width:100%;height:100%;object-fit:contain;display:block;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+  .meta{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 4px 10px}
+  .num{font-weight:700;font-size:14px}
+  .acts{display:flex}
+  .acts button{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;color:var(--muted)}
+  .acts button:not(:disabled):active{background:#eef2f8}
+  .acts .del{color:var(--danger)}
+  .acts .ic{width:22px;height:22px}
+
+  /* Bottom navigation with a round shutter button, like common scanner apps */
+  .bar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:flex-end;padding:6px 12px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);box-shadow:0 -2px 12px rgba(16,24,40,.06)}
+  .navbtn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0 2px;font-size:12.5px;font-weight:600;color:#475467;user-select:none;-webkit-user-select:none;cursor:pointer}
+  .navbtn .ic{width:27px;height:27px}
+  .navbtn:not(:disabled):active{color:var(--accent)}
+  #pdfBtn:not(:disabled){color:var(--accent)}
+  .shutwrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12.5px;font-weight:600;color:#475467}
+  .shutter{width:74px;height:74px;margin-top:-34px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;border:5px solid #fff;box-shadow:0 6px 18px rgba(37,99,235,.45);cursor:pointer;transition:transform .1s}
+  .shutter .ic{width:34px;height:34px}
+  .shutter:active{transform:scale(.93)}
+  .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:12px;font-weight:600;font-size:15px;user-select:none;-webkit-user-select:none}
+  .btn .ic{width:22px;height:22px}
+  .primary{background:var(--accent);color:#fff}
+  .primary:not(:disabled):active{background:var(--accent-d)}
+  .ghost{background:#eaf0fd;color:var(--accent)}
+
+  /* Editor */
+  #editor{position:fixed;inset:0;z-index:30;background:#0d1117;color:#fff;display:none;flex-direction:column}
+  #editor.open{display:flex}
+  .etop{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 8px 8px}
+  .etop b{font-size:16px;font-weight:600;text-align:center;flex:1}
+  .iconbtn{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff}
+  .iconbtn:active{background:rgba(255,255,255,.12)}
+  .tbtn{display:flex;align-items:center;gap:4px;padding:9px 12px 9px 18px;border-radius:999px;font-size:15px;background:var(--accent);color:#fff;font-weight:600}
+  .tbtn.save{padding:9px 18px 9px 12px}
+  .tbtn .ic{width:22px;height:22px}
+  #stage{position:relative;flex:1;overflow:hidden;touch-action:none}
+  #view{position:absolute;box-shadow:0 4px 24px rgba(0,0,0,.6);background:#fff}
+  #crop{position:absolute}
+  #cropSvg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+  #shade{fill:rgba(0,0,0,.5)}
+  #poly{fill:rgba(59,130,246,.1);stroke:#3b82f6;stroke-width:2.5;stroke-linejoin:round}
+  .handle{position:absolute;left:-24px;top:-24px;width:48px;height:48px;border-radius:50%;touch-action:none;will-change:transform}
+  .handle::after{content:"";position:absolute;inset:12px;border-radius:50%;background:rgba(59,130,246,.45);border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.7)}
+  .handle.drag::after{background:#3b82f6;inset:9px}
+  #loupe{position:absolute;top:12px;width:120px;height:120px;border-radius:50%;border:3px solid #fff;box-shadow:0 4px 16px rgba(0,0,0,.6);pointer-events:none;background:#000}
+  #loupe.left{left:12px} #loupe.right{right:12px}
+  .ebottom{padding:10px 10px calc(12px + env(safe-area-inset-bottom));background:#161b22}
+  /* Filter strip: live thumbnail of the page with each effect */
+  .fstrip{display:flex;gap:12px;overflow-x:auto;padding:2px 4px 12px;scrollbar-width:none}
+  .fstrip::-webkit-scrollbar{display:none}
+  .fopt{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;width:70px;color:#9aa4b5;font-size:12px;line-height:1.2;text-align:center}
+  .fopt .pv{display:block;position:relative;width:70px;height:90px;border-radius:10px;overflow:hidden;background:#262d38;outline:2.5px solid transparent;outline-offset:1px}
+  .fopt canvas{width:100%;height:100%;display:block}
+  .fopt.on{color:#fff;font-weight:600}
+  .fopt.on .pv{outline-color:#3b82f6}
+  .fopt .chk{position:absolute;right:4px;top:4px;width:20px;height:20px;border-radius:50%;background:#3b82f6;color:#fff;display:none;place-items:center}
+  .fopt.on .chk{display:grid}
+  .fopt .chk .ic{width:14px;height:14px}
+  .tools{display:flex;gap:6px;justify-content:center}
+  .tool{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 14px;border-radius:12px;font-size:12.5px;color:#e6eaf2;min-width:86px}
+  .tool:active{background:#262d38}
+  .tool .ic{width:26px;height:26px}
+  .hint{font-size:12.5px;color:#8b95a7;text-align:center;margin:0 0 10px}
+  #editor[data-step=filter] #crop,#editor[data-step=filter] #resetBtn,#editor[data-step=filter] .hint{display:none}
+  #editor[data-step=crop] #filters{display:none}
+
+  /* Export sheet */
+  .overlay{position:fixed;inset:0;z-index:40;background:rgba(10,15,25,.5);display:flex;align-items:flex-end;justify-content:center}
+  .panel{background:#fff;width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));animation:up .2s ease-out}
+  @media (min-width:600px){.overlay{align-items:center}.panel{border-radius:18px}}
+  @keyframes up{from{transform:translateY(40px);opacity:.5}to{transform:none;opacity:1}}
+  .panel h3{margin:0 0 14px;font-size:18px}
+  .field{display:block;margin-bottom:12px;font-size:13px;color:var(--muted);font-weight:600}
+  .field input,.field select{display:block;width:100%;margin-top:6px;height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:#fff;color:var(--ink);font-size:16px;font-weight:400;-webkit-appearance:none;appearance:none}
+  .field select{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23667085' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center}
+  .row{display:flex;gap:10px;margin-top:8px}
+  .result{background:#ecfdf3;border:1px solid #abefc6;color:#067647;border-radius:12px;padding:12px;margin:4px 0 6px}
+  .result p{margin:0 0 4px;font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px}
+  .result p .ic{color:#d92d20;width:28px;height:28px}
+  .result p span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  /* Update banner */
+  .upd{position:fixed;left:12px;right:12px;bottom:calc(104px + env(safe-area-inset-bottom));z-index:50;max-width:520px;margin:0 auto;background:#162033;color:#fff;border-radius:16px;padding:12px 8px 12px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);animation:up .25s ease-out}
+  .upd > .ic{color:#60a5fa;width:28px;height:28px}
+  .upd .txt{flex:1;min-width:0;font-size:13px;line-height:1.35;color:#c4cbd7}
+  .upd .txt b{display:block;color:#fff;font-size:14.5px}
+  .upd .go{background:var(--accent);color:#fff;font-weight:600;font-size:14px;padding:9px 16px;border-radius:999px;white-space:nowrap}
+  .upd .x{width:36px;height:36px;display:grid;place-items:center;color:#8b95a7;border-radius:50%}
+  .upd .x .ic{width:20px;height:20px}
+  .ver{text-align:center;color:#98a2b3;font-size:12px;margin:28px 0 0}
+
+  #busy{position:fixed;inset:0;z-index:60;background:rgba(10,15,25,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;font-size:15px}
+  .spin{width:42px;height:42px;border-radius:50%;border:4px solid rgba(255,255,255,.3);border-top-color:#fff;animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 80px);transform:translateX(-50%) translateY(-16px);background:#162033;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.25s;z-index:70;pointer-events:none;max-width:90vw;text-align:center}
+  #toast.show{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+
+<header>
+  <i class="ic logo" data-ic="scanner"></i>
+  <h1>PDF Scanner</h1><span class="count" id="count"></span>
+  <span class="sp"></span>
+  <button id="clearBtn" class="hbtn" aria-label="Hapus semua halaman" title="Hapus semua" hidden><i class="ic" data-ic="deleteAll"></i></button>
+</header>
+
+<main>
+  <div id="empty" class="empty">
+    <i class="ic" data-ic="scanner"></i>
+    <h2>Belum ada halaman</h2>
+    <p>Ketuk <b>Kamera</b> untuk memotret dokumen atau <b>Galeri</b> untuk memilih foto. Atur sudut, pilih filter, lalu gabungkan semua halaman menjadi satu PDF.</p>
+  </div>
+  <div id="grid" class="grid"></div>
+  <p class="ver" id="ver"></p>
+</main>
+
+<div id="upd" class="upd" role="status" hidden>
+  <i class="ic" data-ic="update"></i>
+  <div class="txt"><b id="updTitle"></b><span id="updText"></span></div>
+  <button id="updBtn" class="go"></button>
+  <button id="updX" class="x" aria-label="Nanti saja"><i class="ic" data-ic="close"></i></button>
+</div>
+
+<nav class="bar">
+  <label for="galIn" class="navbtn" role="button"><i class="ic" data-ic="gallery"></i>Galeri</label>
+  <div class="shutwrap">
+    <label for="camIn" class="shutter" role="button" aria-label="Kamera"><i class="ic" data-ic="camera"></i></label>
+    Kamera
+  </div>
+  <button id="pdfBtn" class="navbtn" disabled><i class="ic" data-ic="pdf"></i>Buat PDF</button>
+</nav>
+<input id="camIn" class="sr" type="file" accept="image/*" capture="environment">
+<input id="galIn" class="sr" type="file" accept="image/*" multiple>
+
+<section id="editor" data-step="crop" aria-modal="true">
+  <div class="etop">
+    <button id="backBtn" class="iconbtn"></button>
+    <b id="edTitle"></b>
+    <button id="nextBtn" class="tbtn"></button>
+  </div>
+  <div id="stage">
+    <canvas id="view"></canvas>
+    <div id="crop">
+      <svg id="cropSvg"><path id="shade" fill-rule="evenodd"/><polygon id="poly"/></svg>
+      <div class="handle"></div><div class="handle"></div><div class="handle"></div><div class="handle"></div>
+    </div>
+    <canvas id="loupe" width="240" height="240" hidden></canvas>
+  </div>
+  <div class="ebottom">
+    <p class="hint">Geser 4 titik biru ke sudut-sudut dokumen</p>
+    <div id="filters" class="fstrip"></div>
+    <div class="tools">
+      <button id="rotBtn" class="tool"><i class="ic" data-ic="rotate"></i>Putar</button>
+      <button id="resetBtn" class="tool"><i class="ic" data-ic="fullscreen"></i>Seluruh foto</button>
+    </div>
+  </div>
+</section>
+
+<div id="sheet" class="overlay" hidden>
+  <div class="panel" role="dialog" aria-labelledby="sheetTitle">
+    <h3 id="sheetTitle">Buat PDF</h3>
+    <label class="field">Nama file<input id="fname" autocomplete="off"></label>
+    <label class="field">Ukuran halaman
+      <select id="psize"><option value="a4">A4</option><option value="letter">Letter</option><option value="fit">Sesuai gambar</option></select>
+    </label>
+    <label class="field">Kualitas
+      <select id="quality"><option value="high">Tinggi</option><option value="medium" selected>Sedang (disarankan)</option><option value="small">Kecil (hemat ukuran)</option></select>
+    </label>
+    <div id="result" class="result" hidden>
+      <p><i class="ic" data-ic="pdfFile"></i><span id="resInfo"></span></p>
+      <div class="row">
+        <button id="shareBtn" class="btn primary"><i class="ic" data-ic="share"></i>Bagikan</button>
+        <button id="dlBtn" class="btn ghost"><i class="ic" data-ic="download"></i>Simpan ke HP</button>
+      </div>
+    </div>
+    <div class="row">
+      <button id="closeSheet" class="btn ghost">Tutup</button>
+      <button id="buildBtn" class="btn primary">Buat PDF</button>
+    </div>
+  </div>
+</div>
+
+<div id="busy" hidden><div class="spin"></div><span></span></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+// Bump APP_VERSION (and version.json "web") on every published change.
+const APP_VERSION = '1.1.0';
+const SITE = 'https://jcobwdqw.github.io/pdf-scanner/';
+const WEB_FILES = ['index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+const MAX_DIM = 2400;
+const FILTERS = [['original','Asli'],['enhance','Ditingkatkan'],['gray','Abu-abu'],['doc','Dokumen'],['bw','Hitam Putih']];
+// Material Icons (Google, Apache 2.0) — the same symbols Android users see every day.
+const ICONS = {
+  scanner:'M7 3H4v3H2V1h5v2zm15 3V1h-5v2h3v3h2zM7 21H4v-3H2v5h5v-2zm13-3v3h-3v2h5v-5h-2zM19 18c0 1.1-.9 2-2 2H7c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2v12zM15 8H9v2h6V8zm0 3H9v2h6v-2zm0 3H9v2h6v-2z',
+  camera:'M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM9 2 7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z',
+  gallery:'M22 16V4c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2zm-11-4 2.03 2.71L16 11l4 5H8l3-4zM2 6v14c0 1.1.9 2 2 2h14v-2H4V6H2z',
+  pdf:'M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8.5 7.5c0 .83-.67 1.5-1.5 1.5H9v2H7.5V7H10c.83 0 1.5.67 1.5 1.5v1zm5 2c0 .83-.67 1.5-1.5 1.5h-2.5V7H15c.83 0 1.5.67 1.5 1.5v3zm4-3H19v1h1.5V11H19v2h-1.5V7h3v1.5zM9 9.5h1v-1H9v1zM4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm10 5.5h1v-3h-1v3z',
+  pdfFile:'M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8.5 7.5c0 .83-.67 1.5-1.5 1.5H9v2H7.5V7H10c.83 0 1.5.67 1.5 1.5v1zm5 2c0 .83-.67 1.5-1.5 1.5h-2.5V7H15c.83 0 1.5.67 1.5 1.5v3zm4-3H19v1h1.5V11H19v2h-1.5V7h3v1.5zM9 9.5h1v-1H9v1zM4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm10 5.5h1v-3h-1v3z',
+  delete:'M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z',
+  deleteAll:'M15 16h4v2h-4zm0-8h7v2h-7zm0 4h6v2h-6zM3 18c0 1.1.9 2 2 2h6c1.1 0 2-.9 2-2V8H3v10zM14 5h-3l-1-1H6L5 5H2v2h12z',
+  left:'M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z',
+  right:'M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z',
+  edit:'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z',
+  rotate:'M15.55 5.55 11 1v3.07C7.06 4.56 4 7.92 4 12s3.05 7.44 7 7.93v-2.02c-2.84-.48-5-2.94-5-5.91s2.16-5.43 5-5.91V10l4.55-4.45zM19.93 11c-.17-1.39-.72-2.73-1.62-3.89l-1.42 1.42c.54.75.88 1.6 1.02 2.47h2.02zM13 17.9v2.02c1.39-.17 2.74-.71 3.9-1.61l-1.44-1.44c-.75.54-1.59.89-2.46 1.03zm3.89-2.42 1.42 1.41c.9-1.16 1.45-2.5 1.62-3.89h-2.02c-.14.87-.48 1.72-1.02 2.48z',
+  fullscreen:'M3 5v4h2V5h4V3H5c-1.1 0-2 .9-2 2zm2 10H3v4c0 1.1.9 2 2 2h4v-2H5v-4zm14 4h-4v2h4c1.1 0 2-.9 2-2v-4h-2v4zm0-16h-4v2h4v4h2V5c0-1.1-.9-2-2-2z',
+  close:'M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
+  back:'M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z',
+  check:'M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z',
+  share:'M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z',
+  download:'M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z',
+  update:'M21 10.12h-6.78l2.74-2.82c-2.73-2.7-7.15-2.8-9.88-.1a6.875 6.875 0 0 0 0 9.79 7.02 7.02 0 0 0 9.88 0C18.32 15.65 19 14.08 19 12.1h2c0 1.98-.88 4.55-2.64 6.29-3.51 3.48-9.21 3.48-12.72 0-3.5-3.47-3.53-9.11-.02-12.58a8.987 8.987 0 0 1 12.65 0L21 3v7.12z'
+};
+const ic = name => `<i class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name]}"/></svg></i>`;
+document.querySelectorAll('[data-ic]').forEach(el => { el.outerHTML = ic(el.dataset.ic).replace('class="ic"', `class="${el.className}"`); });
+
+let pages = [];   // {id, srcBlob, outBlob, thumbBlob, outW, outH, corners, filter, thumbUrl}
+let draft = null; // editor state
+let lastPdf = null;
+
+/* ---------------- utilities ---------------- */
+const mkCanvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const ctx2d = c => c.getContext('2d', { willReadFrequently: true });
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const nextFrame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+const toBlob = (c, q = 0.92) => new Promise((res, rej) =>
+  c.toBlob(b => b ? res(b) : rej(new Error('Gagal menyimpan gambar')), 'image/jpeg', q));
+const fmtSize = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+const fullCorners = c => [{x:0,y:0},{x:c.width,y:0},{x:c.width,y:c.height},{x:0,y:c.height}];
+
+function loadImage(blob) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(blob), img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); res(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Gambar tidak bisa dibaca')); };
+    img.src = url;
+  });
+}
+// Halving steps keep downscaling sharp and alias-free on every browser.
+function drawScaled(img, w, h) {
+  let cur = img, cw = img.naturalWidth || img.width, ch = img.naturalHeight || img.height;
+  while (cw / 2 >= w && ch / 2 >= h) {
+    cw = Math.round(cw / 2); ch = Math.round(ch / 2);
+    const t = mkCanvas(cw, ch), x = t.getContext('2d');
+    x.imageSmoothingQuality = 'high'; x.drawImage(cur, 0, 0, cw, ch); cur = t;
+  }
+  const out = mkCanvas(w, h), x = ctx2d(out);
+  x.imageSmoothingQuality = 'high'; x.drawImage(cur, 0, 0, w, h);
+  return out;
+}
+async function blobToCanvas(blob, maxDim = MAX_DIM) {
+  const img = await loadImage(blob);
+  const s = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+  return drawScaled(img, Math.max(1, Math.round(img.naturalWidth * s)), Math.max(1, Math.round(img.naturalHeight * s)));
+}
+function busy(msg) { const b = $('#busy'); if (msg) { b.querySelector('span').textContent = msg; b.hidden = false; } else b.hidden = true; }
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600); }
+
+/* ---------------- storage (IndexedDB) ---------------- */
+const DB = {
+  db: null,
+  open() {
+    if (this.db) return Promise.resolve(this.db);
+    return new Promise((res, rej) => {
+      const r = indexedDB.open('pdf-scanner', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('pages', { keyPath: 'id' });
+      r.onsuccess = () => res(this.db = r.result);
+      r.onerror = () => rej(r.error);
+    });
+  },
+  async run(mode, fn) {
+    const db = await this.open();
+    return new Promise((res, rej) => {
+      const t = db.transaction('pages', mode), req = fn(t.objectStore('pages'));
+      t.oncomplete = () => res(req && req.result);
+      t.onerror = () => rej(t.error);
+    });
+  },
+  put(rec) { const { thumbUrl, ...data } = rec; return this.run('readwrite', s => s.put(data)); },
+  del(id) { return this.run('readwrite', s => s.delete(id)); },
+  clear() { return this.run('readwrite', s => s.clear()); },
+  all() { return this.run('readonly', s => s.getAll()); }
+};
+const saveOrder = () => { try { localStorage.setItem('order', JSON.stringify(pages.map(p => p.id))); } catch (e) {} };
+const safe = p => p.catch(e => console.warn('storage', e));
+
+/* ---------------- perspective warp ---------------- */
+function solve(A, b) {
+  const n = b.length;
+  A = A.map((r, i) => [...r, b[i]]);
+  for (let c = 0; c < n; c++) {
+    let p = c;
+    for (let r = c + 1; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+    [A[c], A[p]] = [A[p], A[c]];
+    const piv = A[c][c];
+    if (Math.abs(piv) < 1e-10) return null;
+    for (let r = 0; r < n; r++) {
+      if (r === c) continue;
+      const f = A[r][c] / piv;
+      if (f) for (let k = c; k <= n; k++) A[r][k] -= f * A[c][k];
+    }
+  }
+  return A.map((r, i) => r[n] / r[i]);
+}
+function homography(from, to) {
+  const A = [], B = [];
+  for (let i = 0; i < 4; i++) {
+    const { x, y } = from[i], u = to[i].x, v = to[i].y;
+    A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); B.push(u);
+    A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); B.push(v);
+  }
+  return solve(A, B);
+}
+function isFull(c, q) {
+  const f = fullCorners(c);
+  return q.every((p, i) => Math.abs(p.x - f[i].x) < 1 && Math.abs(p.y - f[i].y) < 1);
+}
+function warp(src, q) {
+  if (isFull(src, q)) return src;
+  const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  let W = Math.max(d(q[0], q[1]), d(q[3], q[2])), H = Math.max(d(q[0], q[3]), d(q[1], q[2]));
+  const sc = Math.min(1, MAX_DIM / Math.max(W, H));
+  W = Math.max(16, Math.round(W * sc)); H = Math.max(16, Math.round(H * sc));
+  const m = homography([{x:0,y:0},{x:W,y:0},{x:W,y:H},{x:0,y:H}], q);
+  if (!m) return src;
+  const [a, b, c, dd, e, f, g, h] = m;
+  const sw = src.width, sh = src.height, sd = ctx2d(src).getImageData(0, 0, sw, sh).data;
+  const out = mkCanvas(W, H), ox = ctx2d(out), oid = ox.createImageData(W, H), od = oid.data;
+  const maxU = sw - 1.001, maxV = sh - 1.001, row = sw * 4;
+  let j = 0;
+  for (let y = 0; y < H; y++) {
+    const yy = y + 0.5;
+    for (let x = 0; x < W; x++, j += 4) {
+      const xx = x + 0.5, den = g * xx + h * yy + 1;
+      let u = (a * xx + b * yy + c) / den - 0.5, v = (dd * xx + e * yy + f) / den - 0.5;
+      u = u < 0 ? 0 : u > maxU ? maxU : u;
+      v = v < 0 ? 0 : v > maxV ? maxV : v;
+      const x0 = u | 0, y0 = v | 0, fx = u - x0, fy = v - y0;
+      const i0 = (y0 * sw + x0) * 4, i2 = i0 + row;
+      for (let k = 0; k < 3; k++) {
+        const t = sd[i0 + k] + (sd[i0 + 4 + k] - sd[i0 + k]) * fx;
+        const bt = sd[i2 + k] + (sd[i2 + 4 + k] - sd[i2 + k]) * fx;
+        od[j + k] = t + (bt - t) * fy;
+      }
+      od[j + 3] = 255;
+    }
+  }
+  ox.putImageData(oid, 0, 0);
+  return out;
+}
+
+/* ---------------- filters ---------------- */
+// Estimates the paper brightness at each pixel (removes shadows & uneven light).
+function paperLight(d, w, h) {
+  // 1) brightest luminance per block = paper colour there (text is darker, so it is ignored)
+  const k = Math.max(8, Math.round(Math.max(w, h) / 40));
+  const sw = Math.ceil(w / k), sh = Math.ceil(h / k);
+  let a = new Float32Array(sw * sh);
+  for (let y = 0; y < h; y++) {
+    const by = ((y / k) | 0) * sw;
+    for (let x = 0, j = y * w * 4; x < w; x++, j += 4) {
+      const l = 0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2], i = by + ((x / k) | 0);
+      if (l > a[i]) a[i] = l;
+    }
+  }
+  // 2) one max pass (blocks fully covered by ink), then two blur passes (smooth light falloff)
+  const pass = useMax => {
+    const b = new Float32Array(sw * sh);
+    for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
+      let m = 0, s = 0, n = 0;
+      for (let dy = -1; dy <= 1; dy++) {
+        const yy = y + dy; if (yy < 0 || yy >= sh) continue;
+        for (let dx = -1; dx <= 1; dx++) {
+          const xx = x + dx; if (xx < 0 || xx >= sw) continue;
+          const v = a[yy * sw + xx]; if (v > m) m = v; s += v; n++;
+        }
+      }
+      b[y * sw + x] = useMax ? m : s / n;
+    }
+    a = b;
+  };
+  pass(true); pass(false); pass(false);
+  // 3) bilinear upsample to full size
+  const out = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) {
+    let gy = (y + 0.5) / k - 0.5; gy = gy < 0 ? 0 : gy > sh - 1 ? sh - 1 : gy;
+    const y0 = gy | 0, y1 = Math.min(y0 + 1, sh - 1), fy = gy - y0;
+    for (let x = 0; x < w; x++) {
+      let gx = (x + 0.5) / k - 0.5; gx = gx < 0 ? 0 : gx > sw - 1 ? sw - 1 : gx;
+      const x0 = gx | 0, x1 = Math.min(x0 + 1, sw - 1), fx = gx - x0;
+      const t = a[y0 * sw + x0] + (a[y0 * sw + x1] - a[y0 * sw + x0]) * fx;
+      const b = a[y1 * sw + x0] + (a[y1 * sw + x1] - a[y1 * sw + x0]) * fx;
+      out[y * w + x] = t + (b - t) * fy;
+    }
+  }
+  return out;
+}
+function applyFilter(src, f) {
+  if (f === 'original') return src;
+  const w = src.width, h = src.height, c = mkCanvas(w, h), x = ctx2d(c);
+  x.drawImage(src, 0, 0);
+  const id = x.getImageData(0, 0, w, h), d = id.data, n = w * h;
+  const bg = f === 'gray' ? null : paperLight(d, w, h);
+  for (let i = 0, j = 0; i < n; i++, j += 4) {
+    let r = d[j], g = d[j + 1], b = d[j + 2];
+    if (f === 'gray') { d[j] = d[j + 1] = d[j + 2] = 0.299 * r + 0.587 * g + 0.114 * b; continue; }
+    const k = 250 / Math.max(bg[i], 40);
+    if (f === 'enhance') {
+      r *= k; g *= k; b *= k;
+      const l = 0.299 * r + 0.587 * g + 0.114 * b;
+      r = l + (r - l) * 1.3; g = l + (g - l) * 1.3; b = l + (b - l) * 1.3; // saturation
+      d[j] = (r - 28) * 1.13; d[j + 1] = (g - 28) * 1.13; d[j + 2] = (b - 28) * 1.13; // contrast
+    } else {
+      let v = (0.299 * r + 0.587 * g + 0.114 * b) * k;
+      v = f === 'doc' ? (v - 75) * 1.5 : (v < 178 ? 0 : 255);
+      d[j] = d[j + 1] = d[j + 2] = v;
+    }
+  }
+  x.putImageData(id, 0, 0);
+  return c;
+}
+
+/* ---------------- page list ---------------- */
+function render() {
+  const g = $('#grid'); g.innerHTML = '';
+  $('#empty').hidden = pages.length > 0;
+  $('#count').textContent = pages.length ? `· ${pages.length} hal.` : '';
+  $('#pdfBtn').disabled = !pages.length;
+  $('#clearBtn').hidden = !pages.length;
+  pages.forEach((p, i) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<button class="thumb" data-act="edit" aria-label="Edit halaman ${i + 1}"><img alt=""><span class="badge">${ic('edit')}</span></button>
+      <div class="meta"><span class="num">${i + 1}</span><div class="acts">
+        <button data-act="left" aria-label="Geser ke kiri" ${i ? '' : 'disabled'}>${ic('left')}</button>
+        <button data-act="right" aria-label="Geser ke kanan" ${i < pages.length - 1 ? '' : 'disabled'}>${ic('right')}</button>
+        <button data-act="del" class="del" aria-label="Hapus">${ic('delete')}</button></div></div>`;
+    card.querySelector('img').src = p.thumbUrl;
+    card.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) pageAction(b.dataset.act, i); });
+    g.appendChild(card);
+  });
+}
+async function pageAction(act, i) {
+  if (act === 'left' || act === 'right') {
+    const j = act === 'left' ? i - 1 : i + 1;
+    [pages[i], pages[j]] = [pages[j], pages[i]];
+    saveOrder(); render();
+  } else if (act === 'del') {
+    if (!confirm(`Hapus halaman ${i + 1}?`)) return;
+    const [p] = pages.splice(i, 1);
+    URL.revokeObjectURL(p.thumbUrl);
+    saveOrder(); render(); safe(DB.del(p.id));
+  } else if (act === 'edit') {
+    openEditor(pages[i]);
+  }
+  lastPdf = null;
+}
+
+async function commitPage(rec, src, corners, filter, out) {
+  const isNew = !rec;
+  rec = rec || { id: uid() };
+  rec.srcBlob = await toBlob(src, 0.9);
+  rec.outBlob = await toBlob(out, 0.92);
+  rec.outW = out.width; rec.outH = out.height;
+  rec.corners = corners; rec.filter = filter;
+  const tw = 360, th = Math.max(1, Math.round(out.height * tw / out.width));
+  rec.thumbBlob = await toBlob(drawScaled(out, tw, th), 0.8);
+  if (rec.thumbUrl) URL.revokeObjectURL(rec.thumbUrl);
+  rec.thumbUrl = URL.createObjectURL(rec.thumbBlob);
+  if (isNew) pages.push(rec);
+  saveOrder(); lastPdf = null;
+  safe(DB.put(rec));
+}
+
+async function importFiles(fileList) {
+  const files = [...fileList].filter(f => !f.type || f.type.startsWith('image/'));
+  if (!files.length) return;
+  if (files.length === 1) {
+    busy('Membuka foto…');
+    try { const src = await blobToCanvas(files[0]); openEditor(null, src); }
+    catch (e) { busy(); alert(e.message); }
+    return;
+  }
+  for (let i = 0; i < files.length; i++) {
+    busy(`Memproses ${i + 1} dari ${files.length}…`);
+    await nextFrame();
+    try {
+      const src = await blobToCanvas(files[i]);
+      await commitPage(null, src, fullCorners(src), 'enhance', applyFilter(src, 'enhance'));
+    } catch (e) { console.warn(e); toast(`Foto ${i + 1} gagal dibaca`); }
+  }
+  busy(); render();
+  toast(`${files.length} halaman ditambahkan. Ketuk halaman untuk memotong.`);
+}
+
+/* ---------------- editor ---------------- */
+async function openEditor(rec, src) {
+  try {
+    busy('Membuka…');
+    if (!src) src = await blobToCanvas(rec.srcBlob);
+    draft = { rec, src, corners: rec ? rec.corners.map(p => ({ ...p })) : fullCorners(src), filter: rec ? rec.filter : 'enhance', warped: null, out: null };
+    $('#editor').classList.add('open');
+    document.body.classList.add('noscroll');
+    busy();
+    setStep('crop');
+  } catch (e) { busy(); alert(e.message); }
+}
+function closeEditor() {
+  draft = null;
+  $('#editor').classList.remove('open');
+  document.body.classList.remove('noscroll');
+}
+function setStep(step) {
+  draft.step = step;
+  $('#editor').dataset.step = step;
+  const crop = step === 'crop';
+  $('#edTitle').textContent = crop ? 'Potong' : 'Filter';
+  $('#nextBtn').innerHTML = crop ? `Lanjut${ic('right')}` : `${ic('check')}Simpan`;
+  $('#nextBtn').classList.toggle('save', !crop);
+  $('#backBtn').innerHTML = ic(crop ? 'close' : 'back');
+  $('#backBtn').setAttribute('aria-label', crop ? 'Batal' : 'Kembali');
+  document.querySelectorAll('.fopt').forEach(c => c.classList.toggle('on', c.dataset.f === draft.filter));
+  layout();
+}
+async function refreshPreview(rewarp) {
+  busy(rewarp ? 'Meluruskan dokumen…' : 'Menerapkan filter…');
+  await nextFrame();
+  if (rewarp || !draft.warped) { draft.warped = warp(draft.src, draft.corners); drawFilterPreviews(); }
+  draft.out = applyFilter(draft.warped, draft.filter);
+  busy();
+}
+// Small preview of the current page with every filter, so users see the effect before tapping.
+function drawFilterPreviews() {
+  const src = draft.warped, W = 140, H = 180;
+  const s = Math.max(W / src.width, H / src.height);
+  const scaled = drawScaled(src, Math.max(1, Math.round(src.width * s)), Math.max(1, Math.round(src.height * s)));
+  const base = mkCanvas(W, H);
+  base.getContext('2d').drawImage(scaled, Math.round((W - scaled.width) / 2), Math.round((H - scaled.height) / 2));
+  document.querySelectorAll('.fopt canvas').forEach(cv => {
+    cv.getContext('2d').drawImage(applyFilter(base, cv.parentNode.parentNode.dataset.f), 0, 0);
+  });
+}
+function layout() {
+  if (!draft) return;
+  const img = draft.step === 'crop' ? draft.src : draft.out;
+  const sr = $('#stage').getBoundingClientRect(), pad = draft.step === 'crop' ? 30 : 14;
+  const s = Math.min((sr.width - 2 * pad) / img.width, (sr.height - 2 * pad) / img.height);
+  const w = Math.round(img.width * s), h = Math.round(img.height * s);
+  const L = Math.round((sr.width - w) / 2), T = Math.round((sr.height - h) / 2);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), cv = $('#view');
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  cv.style.cssText = `left:${L}px;top:${T}px;width:${w}px;height:${h}px`;
+  const x = cv.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, cv.width, cv.height);
+  $('#crop').style.cssText = `left:${L}px;top:${T}px;width:${w}px;height:${h}px`;
+  draft.view = { s, w, h };
+  if (draft.step === 'crop') drawCrop();
+}
+function drawCrop() {
+  const { s, w, h } = draft.view, pts = draft.corners.map(p => [p.x * s, p.y * s]);
+  $('#poly').setAttribute('points', pts.map(p => p.join(',')).join(' '));
+  $('#shade').setAttribute('d', `M0 0H${w}V${h}H0Z M${pts.map(p => p.join(' ')).join(' L')}Z`);
+  document.querySelectorAll('.handle').forEach((el, i) => el.style.transform = `translate(${pts[i][0]}px,${pts[i][1]}px)`);
+}
+function drawLoupe(i) {
+  const L = $('#loupe'), x = L.getContext('2d'), S = L.width, p = draft.corners[i], { s, w } = draft.view;
+  const reg = 120 / (s * 3); // 3× zoom vs. screen
+  x.fillStyle = '#000'; x.fillRect(0, 0, S, S);
+  x.drawImage(draft.src, p.x - reg / 2, p.y - reg / 2, reg, reg, 0, 0, S, S);
+  x.strokeStyle = '#3b82f6'; x.lineWidth = 3;
+  x.beginPath(); x.moveTo(S / 2, S / 2 - 28); x.lineTo(S / 2, S / 2 + 28); x.moveTo(S / 2 - 28, S / 2); x.lineTo(S / 2 + 28, S / 2); x.stroke();
+  const onLeft = p.x * s < w / 2;
+  L.className = onLeft ? 'right' : 'left';
+  L.hidden = false;
+}
+document.querySelectorAll('.handle').forEach((el, i) => {
+  el.addEventListener('pointerdown', e => {
+    if (!draft) return;
+    e.preventDefault();
+    el.setPointerCapture(e.pointerId);
+    el.classList.add('drag');
+    const r0 = $('#crop').getBoundingClientRect(), s = draft.view.s, p = draft.corners[i];
+    const off = { x: e.clientX - (r0.left + p.x * s), y: e.clientY - (r0.top + p.y * s) };
+    const move = ev => {
+      const r = $('#crop').getBoundingClientRect();
+      draft.corners[i] = {
+        x: clamp((ev.clientX - off.x - r.left) / s, 0, draft.src.width),
+        y: clamp((ev.clientY - off.y - r.top) / s, 0, draft.src.height)
+      };
+      drawCrop(); drawLoupe(i);
+    };
+    const up = () => {
+      el.removeEventListener('pointermove', move);
+      el.removeEventListener('pointerup', up);
+      el.removeEventListener('pointercancel', up);
+      el.classList.remove('drag');
+      $('#loupe').hidden = true;
+    };
+    el.addEventListener('pointermove', move);
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+    drawLoupe(i);
+  });
+});
+async function rotate() {
+  const { src } = draft, H = src.height;
+  const c = mkCanvas(src.height, src.width), x = ctx2d(c);
+  x.translate(c.width, 0); x.rotate(Math.PI / 2); x.drawImage(src, 0, 0);
+  const r = p => ({ x: H - p.y, y: p.x }), [tl, tr, br, bl] = draft.corners;
+  draft.corners = [r(bl), r(tl), r(tr), r(br)];
+  draft.src = c;
+  if (draft.step === 'filter') await refreshPreview(true);
+  layout();
+}
+
+$('#filters').innerHTML = FILTERS.map(([k, t]) =>
+  `<button class="fopt" data-f="${k}"><span class="pv"><canvas width="140" height="180"></canvas><span class="chk">${ic('check')}</span></span>${t}</button>`).join('');
+$('#filters').addEventListener('click', async e => {
+  const c = e.target.closest('.fopt');
+  if (!c || !draft || c.dataset.f === draft.filter) return;
+  draft.filter = c.dataset.f;
+  document.querySelectorAll('.fopt').forEach(x => x.classList.toggle('on', x === c));
+  await refreshPreview(false); layout();
+});
+$('#rotBtn').onclick = () => draft && rotate();
+$('#resetBtn').onclick = () => { if (draft) { draft.corners = fullCorners(draft.src); drawCrop(); } };
+$('#backBtn').onclick = () => {
+  if (!draft) return;
+  if (draft.step === 'filter') setStep('crop'); else closeEditor();
+};
+$('#nextBtn').onclick = async () => {
+  if (!draft) return;
+  if (draft.step === 'crop') { await refreshPreview(true); setStep('filter'); return; }
+  busy('Menyimpan…');
+  try {
+    const d = draft;
+    await commitPage(d.rec, d.src, d.corners, d.filter, d.out);
+    closeEditor(); render();
+    if (!d.rec) toast(`Halaman ${pages.length} tersimpan`);
+  } catch (e) { alert('Gagal menyimpan: ' + e.message); }
+  busy();
+};
+window.addEventListener('resize', () => requestAnimationFrame(layout));
+
+/* ---------------- PDF ---------------- */
+function buildPdf(items, size) {
+  const enc = new TextEncoder(), parts = [], xref = [];
+  let pos = 0;
+  const add = d => { if (typeof d === 'string') d = enc.encode(d); parts.push(d); pos += d.byteLength; };
+  const obj = n => { xref[n] = pos; add(`${n} 0 obj\n`); };
+  const f = v => (Math.round(v * 100) / 100).toString();
+  add(new Uint8Array([37, 80, 68, 70, 45, 49, 46, 52, 10, 37, 226, 227, 207, 211, 10])); // %PDF-1.4 + binary marker
+  const n = items.length, total = 2 + n * 3;
+  obj(1); add('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  obj(2); add(`<< /Type /Pages /Kids [${items.map((_, i) => `${3 + i * 3} 0 R`).join(' ')}] /Count ${n} >>\nendobj\n`);
+  items.forEach(({ data, w, h }, i) => {
+    let pw, ph;
+    if (size === 'fit') { pw = 595.28; ph = pw * h / w; }
+    else {
+      [pw, ph] = size === 'letter' ? [612, 792] : [595.28, 841.89];
+      if (w > h) [pw, ph] = [ph, pw];
+    }
+    const s = Math.min(pw / w, ph / h), dw = w * s, dh = h * s, x = (pw - dw) / 2, y = (ph - dh) / 2;
+    const pn = 3 + i * 3, cn = pn + 1, im = pn + 2;
+    obj(pn); add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(pw)} ${f(ph)}] /Resources << /XObject << /Im${i} ${im} 0 R >> /ProcSet [/PDF /ImageC] >> /Contents ${cn} 0 R >>\nendobj\n`);
+    const content = `q ${f(dw)} 0 0 ${f(dh)} ${f(x)} ${f(y)} cm /Im${i} Do Q`;
+    obj(cn); add(`<< /Length ${content.length} >>\nstream\n${content}\nendstream\nendobj\n`);
+    obj(im); add(`<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${data.byteLength} >>\nstream\n`);
+    add(data); add('\nendstream\nendobj\n');
+  });
+  const xrefPos = pos;
+  let t = `xref\n0 ${total + 1}\n0000000000 65535 f \n`;
+  for (let k = 1; k <= total; k++) t += String(xref[k]).padStart(10, '0') + ' 00000 n \n';
+  add(t);
+  add(`trailer\n<< /Size ${total + 1} /Root 1 0 R /Info << /Producer (PDF Scanner) >> >>\nstartxref\n${xrefPos}\n%%EOF\n`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
+function defaultName() {
+  const d = new Date(), p = v => String(v).padStart(2, '0');
+  return `Scan_${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}.${p(d.getMinutes())}`;
+}
+function fileName() {
+  return (($('#fname').value || '').trim().replace(/\.pdf$/i, '').replace(/[\\/:*?"<>|]+/g, '_') || defaultName()) + '.pdf';
+}
+function openSheet() {
+  $('#fname').value = defaultName();
+  $('#result').hidden = true; lastPdf = null;
+  $('#sheet').hidden = false;
+}
+async function buildFromPages() {
+  const q = $('#quality').value, size = $('#psize').value, items = [];
+  busy('Membuat PDF…');
+  try {
+    for (let i = 0; i < pages.length; i++) {
+      busy(`Menyiapkan halaman ${i + 1} dari ${pages.length}…`);
+      await nextFrame();
+      const p = pages[i];
+      let blob = p.outBlob, w = p.outW, h = p.outH;
+      if (q !== 'high') {
+        const c = await blobToCanvas(blob, q === 'medium' ? 1800 : 1240);
+        blob = await toBlob(c, q === 'medium' ? 0.72 : 0.55);
+        w = c.width; h = c.height;
+      }
+      items.push({ data: new Uint8Array(await blob.arrayBuffer()), w, h });
+    }
+    const pdf = buildPdf(items, size), name = fileName();
+    lastPdf = { blob: pdf, name, file: new File([pdf], name, { type: 'application/pdf' }) };
+    $('#resInfo').textContent = `${name} · ${pages.length} hal. · ${fmtSize(pdf.size)}`;
+    $('#shareBtn').hidden = !NATIVE && !(navigator.canShare && navigator.canShare({ files: [lastPdf.file] }));
+    $('#result').hidden = false;
+  } catch (e) { alert('Gagal membuat PDF: ' + e.message); }
+  busy();
+}
+/* Native Android/iOS app (Capacitor): WebView has no Web Share or downloads, so use plugins. */
+const NATIVE = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+const blobToBase64 = blob => new Promise((res, rej) => {
+  const r = new FileReader();
+  r.onload = () => res(String(r.result).split(',')[1]);
+  r.onerror = () => rej(r.error);
+  r.readAsDataURL(blob);
+});
+async function nativeWrite(pdf, directory) {
+  const { Filesystem } = Capacitor.Plugins;
+  const data = await blobToBase64(pdf.blob);
+  const path = directory === 'DOCUMENTS' ? `PDF Scanner/${pdf.name}` : pdf.name;
+  const r = await Filesystem.writeFile({ path, data, directory, recursive: true });
+  return r.uri;
+}
+async function nativeShare(pdf) {
+  busy('Menyiapkan…');
+  try {
+    const uri = await nativeWrite(pdf, 'CACHE');
+    busy();
+    await Capacitor.Plugins.Share.share({ title: pdf.name, files: [uri], dialogTitle: 'Bagikan / simpan PDF' });
+  } catch (e) { busy(); if (!/cancel/i.test(e.message || '')) alert('Gagal membagikan: ' + e.message); }
+}
+async function nativeSave(pdf) {
+  busy('Menyimpan…');
+  try {
+    await nativeWrite(pdf, 'DOCUMENTS');
+    busy(); toast('Tersimpan di folder Documents/PDF Scanner');
+  } catch (e) {
+    busy(); console.warn(e);
+    toast('Pilih lokasi penyimpanan…');
+    nativeShare(pdf);
+  }
+}
+function download(blob, name) {
+  if (NATIVE) return nativeSave(lastPdf);
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+$('#pdfBtn').onclick = openSheet;
+$('#closeSheet').onclick = () => { $('#sheet').hidden = true; };
+$('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') $('#sheet').hidden = true; });
+$('#buildBtn').onclick = buildFromPages;
+['#psize', '#quality', '#fname'].forEach(s => $(s).addEventListener('input', () => { $('#result').hidden = true; lastPdf = null; }));
+// Share must run directly in the tap handler (iOS requirement), so the PDF is built first.
+$('#shareBtn').onclick = async () => {
+  if (!lastPdf) return;
+  if (NATIVE) return nativeShare(lastPdf);
+  try { await navigator.share({ files: [lastPdf.file], title: lastPdf.name }); }
+  catch (e) { if (e.name !== 'AbortError') download(lastPdf.blob, lastPdf.name); }
+};
+$('#dlBtn').onclick = () => lastPdf && download(lastPdf.blob, lastPdf.name);
+
+/* ---------------- wiring & start ---------------- */
+['#camIn', '#galIn'].forEach(s => $(s).addEventListener('change', e => {
+  const files = e.target.files; importFiles(files).finally(() => { e.target.value = ''; });
+}));
+$('#clearBtn').onclick = async () => {
+  if (!confirm('Hapus semua halaman?')) return;
+  pages.forEach(p => URL.revokeObjectURL(p.thumbUrl));
+  pages = []; lastPdf = null; saveOrder(); render(); safe(DB.clear());
+};
+
+/* ---------------- auto-update ----------------
+   version.json on the site says which versions are published:
+   { "web": "1.2.0", "apk": { "versionCode": 2, "versionName": "1.1", "file": "PDF-Scanner.apk" }, "notes": "..." }
+   - Web change  → app downloads the new files in the background and switches to them
+                   (tap "Perbarui" now, or it happens by itself on the next launch).
+   - APK change  → "Update" downloads the new APK and opens Android's installer.
+   - Browser/iPhone (PWA) → the service worker fetches the newest files; "Perbarui" reloads. */
+const isNewer = (a, b) => {
+  const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number);
+  for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+  return false;
+};
+function showUpdate(title, text, label, action) {
+  $('#updTitle').textContent = title;
+  $('#updText').textContent = text;
+  $('#updBtn').textContent = label;
+  $('#updBtn').onclick = action;
+  $('#upd').hidden = false;
+}
+$('#updX').onclick = () => { $('#upd').hidden = true; };
+
+async function downloadWebUpdate(ver) {
+  const { Filesystem } = Capacitor.Plugins, dir = 'www-' + ver;
+  for (const f of WEB_FILES) {
+    const res = await fetch(`${SITE}${f}?v=${ver}`, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`${f}: HTTP ${res.status}`);
+    await Filesystem.writeFile({ path: `${dir}/${f}`, data: await blobToBase64(await res.blob()), directory: 'DATA', recursive: true });
+  }
+  const { uri } = await Filesystem.getUri({ path: dir, directory: 'DATA' });
+  return decodeURIComponent(uri.replace(/^file:\/\//, ''));
+}
+async function applyWebUpdate(path) {
+  localStorage.removeItem('pendingWeb');
+  await Capacitor.Plugins.WebView.setServerBasePath({ path }); // reloads the app from the new files
+}
+async function installApk(url) {
+  const P = Capacitor.Plugins.ApkUpdater;
+  busy('Mengunduh update…');
+  const sub = await P.addListener('progress', d => busy(`Mengunduh update… ${d.percent}%`));
+  try { await P.downloadAndInstall({ url }); }
+  catch (e) { alert(e.message || e); }
+  finally { sub.remove(); busy(); }
+}
+let lastCheck = 0;
+async function checkUpdates() {
+  if (!NATIVE && !location.hostname.endsWith('github.io')) return;
+  if (Date.now() - lastCheck < 15 * 60e3 || !navigator.onLine) return;
+  lastCheck = Date.now();
+  let v;
+  try { v = await (await fetch(`${SITE}version.json?t=${Date.now()}`, { cache: 'no-store' })).json(); }
+  catch (e) { return; }
+  const notes = v.notes ? ` · ${v.notes}` : '';
+  if (NATIVE) {
+    try {
+      const info = await Capacitor.Plugins.App.getInfo();
+      if (v.apk && Number(info.build) < v.apk.versionCode) {
+        showUpdate('Update aplikasi tersedia', `Versi ${v.apk.versionName}${notes}`, 'Update', () => installApk(SITE + v.apk.file));
+        return;
+      }
+    } catch (e) { console.warn('apk check', e); }
+    if (v.web && isNewer(v.web, APP_VERSION)) {
+      try {
+        const path = await downloadWebUpdate(v.web);
+        localStorage.setItem('pendingWeb', JSON.stringify({ ver: v.web, path }));
+        showUpdate('Versi baru siap dipakai', `Versi ${v.web}${notes}`, 'Perbarui', () => applyWebUpdate(path));
+      } catch (e) { console.warn('web update', e); }
+    }
+  } else if (location.hostname.endsWith('github.io') && v.web && isNewer(v.web, APP_VERSION)) {
+    showUpdate('Versi baru tersedia', `Versi ${v.web}${notes}`, 'Perbarui', async () => {
+      const reg = await navigator.serviceWorker?.getRegistration();
+      if (reg) await reg.update();
+      if (window.caches) for (const k of await caches.keys()) await caches.delete(k);
+      location.reload();
+    });
+  }
+}
+async function startUpdates() {
+  if (NATIVE) {
+    try {
+      const W = Capacitor.Plugins.WebView;
+      // An update downloaded last time but not applied yet → apply it now ("updates by itself").
+      const pending = JSON.parse(localStorage.getItem('pendingWeb') || 'null');
+      if (pending && isNewer(pending.ver, APP_VERSION)) { await applyWebUpdate(pending.path); return; }
+      localStorage.removeItem('pendingWeb');
+      // Running from downloaded files → keep using them after restarts.
+      const { path } = await W.getServerBasePath();
+      if (path && path.includes('/www-')) await W.persistServerBasePath();
+      // Remove older downloaded versions.
+      const { Filesystem } = Capacitor.Plugins;
+      const { files } = await Filesystem.readdir({ path: '', directory: 'DATA' });
+      for (const f of files) {
+        const name = f.name || f;
+        if (/^www-/.test(name) && !(path || '').endsWith('/' + name)) Filesystem.rmdir({ path: name, directory: 'DATA', recursive: true }).catch(() => {});
+      }
+    } catch (e) { console.warn('update init', e); }
+  }
+  const seen = localStorage.getItem('appVersion');
+  if (seen && seen !== APP_VERSION) toast(`Aplikasi diperbarui ke versi ${APP_VERSION}`);
+  localStorage.setItem('appVersion', APP_VERSION);
+  setTimeout(checkUpdates, 1500);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdates(); });
+}
+
+(async function init() {
+  $('#ver').textContent = `Versi ${APP_VERSION}`;
+  try {
+    const recs = await DB.all(), order = JSON.parse(localStorage.getItem('order') || '[]');
+    const idx = r => { const k = order.indexOf(r.id); return k < 0 ? 1e9 : k; };
+    recs.sort((a, b) => idx(a) - idx(b));
+    recs.forEach(r => r.thumbUrl = URL.createObjectURL(r.thumbBlob));
+    pages = recs;
+  } catch (e) { console.warn('Penyimpanan tidak tersedia', e); }
+  render();
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  if (!NATIVE && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
+    navigator.serviceWorker.register('sw.js').catch(e => console.warn('SW', e));
+  startUpdates();
+})();
+</script>
+</body>
+</html>

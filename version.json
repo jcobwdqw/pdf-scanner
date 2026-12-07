@@ -1,0 +1,5 @@
+{
+  "web": "1.1.0",
+  "apk": { "versionCode": 2, "versionName": "1.1", "file": "PDF-Scanner.apk" },
+  "notes": "Pratinjau filter & tampilan baru"
+}
