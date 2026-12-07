@@ -752,11 +752,11 @@ function closeLayer(el, ms = 320) {
   return new Promise(r => setTimeout(() => { if (el.classList.contains('out')) { el.hidden = true; el.classList.remove('out'); } r(); }, ms));
 }
 // Bump APP_VERSION (and version.json "web") on every published change.
-const APP_VERSION = '1.6.1';
+const APP_VERSION = '1.7.0';
 const SITE = 'https://jcobwdqw.github.io/pdf-scanner/';
 const WEB_FILES = ['index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const MAX_DIM = 4096; // keeps the full detail of 12-MP phone photos
-const FILTERS = [['original','Asli'],['enhance','Ditingkatkan'],['gray','Abu-abu'],['doc','Dokumen'],['bw','Hitam Putih']];
+const FILTERS = [['auto','Otomatis'],['original','Asli'],['enhance','Ditingkatkan'],['gray','Abu-abu'],['doc','Dokumen'],['bw','Hitam Putih']];
 const SIZES = [['a4','A4'],['letter','Letter'],['fit','Sesuai foto']];
 const QUALITIES = [['high','Terbaik'],['medium','Sedang'],['small','Kecil']];
 // Thin line icons in the style of iOS symbols (drawn for this app).
@@ -904,10 +904,31 @@ function isFull(c, q) {
   const f = fullCorners(c);
   return q.every((p, i) => Math.abs(p.x - f[i].x) < 1 && Math.abs(p.y - f[i].y) < 1);
 }
+// Real width ÷ height of the sheet. A tilted photo makes the far edge look short, so side lengths
+// alone squash the page; the perspective tells the camera's focal length and the true shape
+// (Zhang & He, "Whiteboard scanning", 2007). Falls back to a typical phone lens when unsure.
+function sheetRatio(q, iw, ih) {
+  const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const side = ((d(q[0], q[1]) + d(q[3], q[2])) / 2) / ((d(q[0], q[3]) + d(q[1], q[2])) / 2);
+  const u0 = iw / 2, v0 = ih / 2, P = p => [p.x - u0, p.y - v0, 1];
+  const m1 = P(q[0]), m2 = P(q[1]), m3 = P(q[3]), m4 = P(q[2]);
+  const cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const dt = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const c14 = cr(m1, m4), k2 = dt(c14, m3) / dt(cr(m2, m4), m3), k3 = dt(c14, m2) / dt(cr(m3, m4), m2);
+  if (!isFinite(k2) || !isFinite(k3) || k2 <= 0 || k3 <= 0) return side;
+  const n2 = [k2 * m2[0] - m1[0], k2 * m2[1] - m1[1], k2 - 1], n3 = [k3 * m3[0] - m1[0], k3 * m3[1] - m1[1], k3 - 1];
+  const diag = Math.hypot(iw, ih);
+  let f2 = -(n2[0] * n3[0] + n2[1] * n3[1]) / (n2[2] * n3[2]);
+  const f = Math.sqrt(f2);
+  if (!(f2 > 0) || f < 0.45 * diag || f > 1.1 * diag || Math.abs(k2 - 1) + Math.abs(k3 - 1) < 0.12) f2 = (0.62 * diag) ** 2; // typical phone lens
+  const r = Math.sqrt((n2[0] ** 2 + n2[1] ** 2) / f2 + n2[2] ** 2) / Math.sqrt((n3[0] ** 2 + n3[1] ** 2) / f2 + n3[2] ** 2);
+  return isFinite(r) && r > 0.2 && r < 5 ? r : side;
+}
 function warp(src, q) {
   if (isFull(src, q)) return src;
-  const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-  let W = Math.max(d(q[0], q[1]), d(q[3], q[2])), H = Math.max(d(q[0], q[3]), d(q[1], q[2]));
+  const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), ratio = sheetRatio(q, src.width, src.height);
+  const Wm = Math.max(d(q[0], q[1]), d(q[3], q[2])), Hm = Math.max(d(q[0], q[3]), d(q[1], q[2]));
+  let H = Math.max(Hm, Wm / ratio), W = H * ratio;
   const sc = Math.min(1, MAX_DIM / Math.max(W, H));
   W = Math.max(16, Math.round(W * sc)); H = Math.max(16, Math.round(H * sc));
   const m = homography([{x:0,y:0},{x:W,y:0},{x:W,y:H},{x:0,y:H}], q);
@@ -940,7 +961,7 @@ function warp(src, q) {
 
 /* ---------------- filters ---------------- */
 // Estimates the paper brightness at each pixel (removes shadows & uneven light).
-function paperLight(d, w, h) {
+function paperLight(d, w, h, ch = -1) { // ch: -1 brightness, 0/1/2 one colour channel
   // 1) brightest luminance per block = paper colour there (text is darker, so it is ignored)
   const k = Math.max(8, Math.round(Math.max(w, h) / 40));
   const sw = Math.ceil(w / k), sh = Math.ceil(h / k);
@@ -948,7 +969,7 @@ function paperLight(d, w, h) {
   for (let y = 0; y < h; y++) {
     const by = ((y / k) | 0) * sw;
     for (let x = 0, j = y * w * 4; x < w; x++, j += 4) {
-      const l = 0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2], i = by + ((x / k) | 0);
+      const l = ch < 0 ? 0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2] : d[j + ch], i = by + ((x / k) | 0);
       if (l > a[i]) a[i] = l;
     }
   }
@@ -984,31 +1005,43 @@ function paperLight(d, w, h) {
   }
   return out;
 }
+// Looks, CamScanner-style. Every colour channel is divided by its own paper estimate, so the
+// paper turns white everywhere (shadows and the colour of the lamp light disappear), then a tone
+// curve makes ink deep and clean. Stamps and signatures keep their colour.
+const tone = (n, lo, hi, g) => { let t = (n - lo) / (hi - lo); t = t < 0 ? 0 : t > 1 ? 1 : t; return 255 * Math.pow(t, g); };
 function applyFilter(src, f) {
   if (f === 'original') return src;
   const w = src.width, h = src.height, c = mkCanvas(w, h), x = ctx2d(c);
   x.drawImage(src, 0, 0);
   const id = x.getImageData(0, 0, w, h), d = id.data, n = w * h;
-  const bg = f === 'gray' ? null : paperLight(d, w, h);
+  if (f === 'gray') {
+    for (let j = 0; j < n * 4; j += 4) d[j] = d[j + 1] = d[j + 2] = 0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2];
+    x.putImageData(id, 0, 0); return c;
+  }
+  const lum = paperLight(d, w, h), color = f === 'auto' || f === 'enhance';
+  const bgc = color ? [0, 1, 2].map(ch => paperLight(d, w, h, ch)) : null;
+  // tone curves: [ink point, paper point, gamma]
+  const [lo, hi, g] = f === 'auto' ? [0.3, 0.86, 1.35] : f === 'enhance' ? [0.1, 0.92, 1.05] : f === 'doc' ? [0.32, 0.84, 1.4] : [0, 1, 1];
   for (let i = 0, j = 0; i < n; i++, j += 4) {
-    let r = d[j], g = d[j + 1], b = d[j + 2];
-    if (f === 'gray') { d[j] = d[j + 1] = d[j + 2] = 0.299 * r + 0.587 * g + 0.114 * b; continue; }
-    // Brighten only where the "paper" estimate is paper-like; dark surroundings
-    // (table, floor) are left alone instead of being blown out to orange/white.
-    const b0 = bg[i], t = (b0 - 80) / 70, wgt = t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
-    const k = 1 + (250 / Math.max(b0, 40) - 1) * wgt;
-    if (f === 'enhance') {
-      r *= k; g *= k; b *= k;
-      const l = 0.299 * r + 0.587 * g + 0.114 * b;
-      r = l + (r - l) * 1.3; g = l + (g - l) * 1.3; b = l + (b - l) * 1.3; // saturation
-      d[j] = (r - 28) * 1.13; d[j + 1] = (g - 28) * 1.13; d[j + 2] = (b - 28) * 1.13; // contrast
+    // Only paper-like areas are lifted; dark surroundings (table, floor) are left alone.
+    const b0 = lum[i], t = (b0 - 80) / 70, wgt = t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
+    if (color) {
+      for (let k = 0; k < 3; k++) {
+        const bg = Math.max(bgc[k][i], 30), nk = d[j + k] * (1 + (255 / bg - 1) * wgt) / 255;
+        d[j + k] = tone(nk, lo, hi, g);
+      }
+      if (f === 'enhance') { // a little more colour for photos and stamps
+        const r = d[j], gg = d[j + 1], bb = d[j + 2], l = 0.299 * r + 0.587 * gg + 0.114 * bb;
+        d[j] = l + (r - l) * 1.15; d[j + 1] = l + (gg - l) * 1.15; d[j + 2] = l + (bb - l) * 1.15;
+      }
     } else {
-      let v = (0.299 * r + 0.587 * g + 0.114 * b) * k;
-      v = f === 'doc' ? (v - 75) * 1.5 : (v < 178 ? 0 : 255);
+      const l = 0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2], nl = l * (1 + (255 / Math.max(b0, 30) - 1) * wgt) / 255;
+      // Hitam Putih: soft threshold relative to the local paper, so faint print stays
+      const v = f === 'doc' ? tone(nl, lo, hi, g) : tone(nl, 0.68, 0.8, 1);
       d[j] = d[j + 1] = d[j + 2] = v;
     }
   }
-  if (f === 'enhance' || f === 'doc') sharpen(d, w, h, f === 'doc' ? 0.6 : 0.45);
+  if (f !== 'bw') sharpen(d, w, h, f === 'doc' ? 0.6 : f === 'auto' ? 0.5 : 0.4);
   x.putImageData(id, 0, 0);
   return c;
 }
@@ -1256,9 +1289,11 @@ const SCREENS = { home: '#home', hist: '#hist', doc: '#docView' };
 let selMode = false;
 const selected = new Set();
 const isSel = p => selected.has(p.id);
-const settings = Object.assign({ filter: 'original', size: 'a4', quality: 'high', grid: false, autocrop: true, limit: '0', ocrPdf: false }, JSON.parse(localStorage.getItem('settings') || '{}'));
+const settings = Object.assign({ filter: 'auto', size: 'a4', quality: 'high', grid: false, autocrop: true, limit: '0', ocrPdf: false }, JSON.parse(localStorage.getItem('settings') || '{}'));
 // v1.4: photos stay exactly as taken (effect only when the user picks one) and PDFs keep full quality
-if (!localStorage.getItem('defaults14')) { settings.filter = 'original'; settings.quality = 'high'; try { localStorage.setItem('defaults14', '1'); localStorage.setItem('settings', JSON.stringify(settings)); } catch (e) {} }
+if (!localStorage.getItem('defaults14')) { settings.quality = 'high'; try { localStorage.setItem('defaults14', '1'); } catch (e) {} }
+// v1.7: "Otomatis" (even light, clean paper, colours kept) becomes the starting look, once.
+if (!localStorage.getItem('defaults17')) { settings.filter = 'auto'; try { localStorage.setItem('defaults17', '1'); localStorage.setItem('settings', JSON.stringify(settings)); } catch (e) {} }
 const saveSettings = () => { try { localStorage.setItem('settings', JSON.stringify(settings)); } catch (e) {} };
 const saveDocs = () => { try { localStorage.setItem('docs', JSON.stringify(docs)); } catch (e) {} };
 function saveOrder() { if (!cur) return; cur.pages = pages.map(p => p.id); cur.updated = Date.now(); saveDocs(); }
@@ -2575,7 +2610,7 @@ function cardGuide(W, H) {
   return { x: (1 - gw) / 2, y: (1 - gh) / 2, w: gw, h: gh };
 }
 // Live look of each effect on the viewfinder (the saved photo gets the real effect).
-const LIVE_LOOK = { original: '', enhance: 'brightness(1.08) contrast(1.18) saturate(1.1)', gray: 'grayscale(1) contrast(1.08)', doc: 'grayscale(1) brightness(1.15) contrast(1.6)', bw: 'grayscale(1) brightness(1.2) contrast(3.2)' };
+const LIVE_LOOK = { auto: 'brightness(1.18) contrast(1.35) saturate(.85)', original: '', enhance: 'brightness(1.1) contrast(1.12)', gray: 'grayscale(1) contrast(1.08)', doc: 'grayscale(1) brightness(1.15) contrast(1.6)', bw: 'grayscale(1) brightness(1.2) contrast(3.2)' };
 let liveTarget = null, liveShow = null, liveSeen = 0, liveMiss = 0, liveHit = 0, liveLast = null, liveTimer = 0, liveRaf = 0;
 const liveCanvas = mkCanvas(1, 1);
 function updCam() {
