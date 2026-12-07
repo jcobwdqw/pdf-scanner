@@ -153,7 +153,7 @@
   /* Floating glass tab bar; its buttons change with the screen */
   .bar{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:calc(100% - 24px);max-width:460px;z-index:10;display:flex;align-items:center;height:66px;padding:0 10px;border-radius:30px;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);box-shadow:0 0 0 .5px var(--line),0 12px 40px -8px rgba(0,0,0,.25);animation:barIn .9s var(--spring) both .15s}
   @keyframes barIn{from{opacity:0;transform:translate(-50%,40px) scale(.94)}to{opacity:1;transform:translateX(-50%)}}
-  .bar[data-mode=main] #delSelBtn,.bar[data-mode=main] #selCount,
+  .bar[data-mode=main] #delSelBtn,.bar[data-mode=main] #selCount,.bar[data-mode=main] #moveSelBtn,
   .bar[data-mode=sel] #homeBtn,.bar[data-mode=sel] #galBtn,.bar[data-mode=sel] .shutwrap,.bar[data-mode=sel] #histBtn,.bar[data-mode=sel] #setBtn{display:none}
   .navbtn.on{color:var(--accent)}
   .navbtn{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font-size:11px;white-space:nowrap;font-weight:600;color:var(--ink2);user-select:none;-webkit-user-select:none;cursor:pointer}
@@ -206,20 +206,20 @@
   .fstrip::-webkit-scrollbar{display:none}
   #editor[data-step=filter] .fstrip{animation:rise .55s var(--spring) both}
   #editor[data-step=crop] .hint,#editor[data-step=crop] .tools{animation:rise .55s var(--spring) both}
-  .fopt{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;width:58px;white-space:nowrap;color:#98989f;font-size:11px;line-height:1.2;text-align:center;scroll-snap-align:center;transition:color .25s}
-  .fopt .pv{display:block;position:relative;width:48px;height:62px;border-radius:9px;overflow:hidden;background:#2c2c2e;box-shadow:0 0 0 0 #0a84ff,0 4px 12px rgba(0,0,0,.4)}
+  .fopt{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;width:68px;white-space:nowrap;color:#98989f;font-size:12px;line-height:1.2;text-align:center;scroll-snap-align:center;transition:color .25s}
+  .fopt .pv{display:block;position:relative;width:58px;height:76px;border-radius:10px;overflow:hidden;background:#2c2c2e;box-shadow:0 0 0 0 #0a84ff,0 4px 12px rgba(0,0,0,.4)}
   .fopt:active .pv{transform:scale(.93);transition-duration:.12s}
   .fopt canvas{width:100%;height:100%;display:block}
   .fopt.on{color:#fff;font-weight:600}
   .fopt.on .pv{box-shadow:0 0 0 2px #0a84ff,0 6px 16px -4px rgba(10,132,255,.5);transform:translateY(-2px)}
-  .fopt .chk{position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#0a84ff;color:#fff;display:grid;place-items:center;opacity:0;transform:scale(.4);transition:opacity .2s,transform .45s var(--bounce)}
+  .fopt .chk{position:absolute;right:4px;top:4px;width:18px;height:18px;border-radius:50%;background:#0a84ff;color:#fff;display:grid;place-items:center;opacity:0;transform:scale(.4);transition:opacity .2s,transform .45s var(--bounce)}
   .fopt.on .chk{opacity:1;transform:none}
-  .fopt .chk .ic{width:11px;height:11px}
+  .fopt .chk .ic{width:12px;height:12px}
   .fopt .chk .ic svg{stroke-width:3}
   .tools{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:0 4px;justify-content:safe center}
   .tools::-webkit-scrollbar{display:none}
-  .tool{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;padding:2px 4px;border-radius:12px;font-size:11px;color:#e5e5ea;min-width:62px;white-space:nowrap}
-  .tool .ic{width:36px;height:36px;padding:9px;border-radius:50%;background:rgba(255,255,255,.1)}
+  .tool{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding:2px 4px;border-radius:12px;font-size:12px;color:#e5e5ea;min-width:70px;white-space:nowrap}
+  .tool .ic{width:42px;height:42px;padding:10.5px;border-radius:50%;background:rgba(255,255,255,.1)}
   .tool:active .ic{background:rgba(255,255,255,.22)}
   .hint{font-size:13px;color:#98989f;text-align:center;margin:0 0 12px}
   #editor[data-step=filter] #crop,#editor[data-step=filter] #resetBtn,#editor[data-step=filter] #autoBtn,#editor[data-step=filter] .hint{display:none}
@@ -259,6 +259,48 @@
   @keyframes sentIn{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
   @keyframes sentOut{to{opacity:0;transform:scale(.9)}}
   #camVideo{transition:filter .35s}
+  /* Dipotong / Foto utuh */
+  .eseg{position:relative;display:flex;width:250px;margin:0 auto 12px;padding:2px;border-radius:10px;background:rgba(118,118,128,.24)}
+  .eseg button{position:relative;z-index:1;flex:1;height:30px;color:#fff;font-size:13px;font-weight:600;transition:opacity .2s}
+  .eseg button:not(.on){opacity:.7}
+  .eseg .knob{position:absolute;top:2px;bottom:2px;left:2px;width:calc(50% - 2px);border-radius:8px;background:#636366;box-shadow:0 3px 8px rgba(0,0,0,.25);transition:transform .45s var(--spring)}
+  .eseg.full .knob{transform:translateX(100%)}
+  #editor:not([data-step=filter]) #wholeSeg{display:none}
+  /* undo bar */
+  .undo{position:fixed;left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:39;max-width:440px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 18px;border-radius:18px;background:rgba(44,44,46,.92);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);color:#fff;font-size:15px;box-shadow:0 14px 34px -8px rgba(0,0,0,.45);animation:popUp .5s var(--spring) both}
+  .undo.top{top:calc(env(safe-area-inset-top) + 64px);bottom:auto}
+  .undo.out{animation:sentOut .3s cubic-bezier(.4,0,1,1) both}
+  .undo span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .undo button{height:36px;padding:0 14px;border-radius:12px;color:#ffd60a;font-weight:600;font-size:15px}
+  .undo button:active{background:rgba(255,255,255,.12)}
+  .undo i{position:absolute;left:18px;right:18px;bottom:3px;height:2px;border-radius:1px;background:rgba(255,255,255,.25);transform-origin:left;animation:drain 6s linear both}
+  @keyframes drain{to{transform:scaleX(0)}}
+  body.undoing .fab{bottom:calc(166px + env(safe-area-inset-bottom))}
+  .fab{transition:transform .5s var(--spring),opacity .3s,filter .3s,bottom .45s var(--spring)}
+  /* KTP / card */
+  .quick{display:flex;align-items:center;gap:14px;width:100%;margin-top:12px;padding:14px 14px 14px 16px;border-radius:20px;background:var(--card);box-shadow:var(--sh1);text-align:left;color:var(--ink);transition:transform .5s var(--spring)}
+  .quick:active{transform:scale(.97);transition-duration:.15s}
+  .quick .qic{width:44px;height:44px;flex:none;border-radius:13px;display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,#34c759,#1f9d48)}
+  .quick .qic .ic{width:24px;height:24px}
+  .quick b{display:block;font-size:16.5px;font-weight:600}
+  .quick span span{display:block;font-size:13.5px;color:var(--muted);margin-top:2px}
+  .quick>span:nth-child(2){flex:1}
+  .quick>.ic{width:18px;height:18px;color:var(--muted)}
+  #cardGuide{position:absolute;pointer-events:none;border-radius:14px;box-shadow:0 0 0 2px rgba(255,255,255,.85),0 0 0 9999px rgba(0,0,0,.35);transition:opacity .3s}
+  #cardGuide[hidden]{display:block;opacity:0}
+  /* export options */
+  .optrow{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:10px;border-radius:14px;background:var(--fill)}
+  .optrow>span{flex:1;min-width:0}
+  .optrow b{display:block;font-size:15.5px;font-weight:600;color:var(--ink)}
+  .optrow small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+  .switch{-webkit-appearance:none;appearance:none;flex:none;position:relative;width:51px;height:31px;border-radius:16px;background:var(--line);transition:background-color .3s;cursor:pointer;margin:0}
+  .switch::after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.18),0 0 0 .5px rgba(0,0,0,.04);transition:transform .4s var(--spring)}
+  .switch:checked{background:#34c759}
+  .switch:checked::after{transform:translateX(20px)}
+  #passWrap{margin:-4px 0 12px}
+  #passWrap input{width:100%;height:44px;border:0;border-radius:12px;padding:0 14px;font-size:16px;background:var(--fill);color:var(--ink)}
+  .field.dim{opacity:.4;pointer-events:none}
+  .bar[data-mode=main] #moveSelBtn{display:none}
   .textbtn{height:40px;padding:0 14px;border-radius:999px;color:#fff;font-size:16px;font-weight:500;background:rgba(255,255,255,.12)}
   .textbtn:active{opacity:.6}
   .pgbtn{position:absolute;top:50%;z-index:3;width:40px;height:40px;margin-top:-20px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(28,28,30,.6);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 4px 14px rgba(0,0,0,.4);transition:opacity .25s,transform .45s var(--bounce)}
@@ -450,6 +492,7 @@
   <div class="content">
     <div class="bigtitle"><small id="today"></small><h2 id="greet">Beranda</h2></div>
     <button class="hero" id="heroScan"><span><b>Scan dokumen</b><span>Potret beberapa halaman sekaligus</span></span><span class="heroic"><i class="ic" data-ic="camera"></i></span></button>
+    <button class="quick" id="cardScan"><span class="qic"><i class="ic" data-ic="idcard"></i></span><span><b>Scan KTP / kartu</b><span>Depan & belakang jadi 1 halaman</span></span><i class="ic" data-ic="right"></i></button>
     <div class="sechead"><h3>Terbaru</h3><button id="seeAll" class="navlink" hidden>Lihat semua</button></div>
     <div id="recent" class="docs"></div>
     <p id="recentEmpty" class="hintempty">Dokumen yang Anda scan akan muncul di sini.</p>
@@ -501,6 +544,7 @@
   <button id="delSelBtn" class="navbtn danger"><i class="ic" data-ic="delete"></i>Hapus</button>
   <div class="shutwrap"><button id="camBtn" class="shutter" aria-label="Ambil foto"><i class="ic" data-ic="camera"></i></button></div>
   <div id="selCount" class="selcount"></div>
+  <button id="moveSelBtn" class="navbtn"><i class="ic" data-ic="folder"></i>Pindahkan</button>
   <button id="histBtn" class="navbtn"><i class="ic" data-ic="clock"></i>Riwayat</button>
   <button id="setBtn" class="navbtn"><i class="ic" data-ic="settings"></i>Pengaturan</button>
 </nav>
@@ -519,6 +563,7 @@
   <div class="camview">
     <video id="camVideo" playsinline muted autoplay poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video>
     <div id="camGrid"></div>
+    <div id="cardGuide" hidden></div>
     <svg id="camSvg" viewBox="0 0 1 1" preserveAspectRatio="none"><polygon id="camPoly"/></svg>
     <div id="flash"></div>
   </div>
@@ -567,6 +612,7 @@
   </div>
   <div class="ebottom">
     <p class="hint">Geser titik ke sudut dokumen</p>
+    <div class="eseg" id="wholeSeg"><span class="knob"></span><button data-w="0" class="on">Dipotong</button><button data-w="1">Foto utuh</button></div>
     <div id="filters" class="fstrip"></div>
     <div class="tools">
       <button id="cropBtn" class="tool ftool"><i class="ic" data-ic="crop"></i>Potong</button>
@@ -596,9 +642,15 @@
       <div class="field">Ukuran halaman
         <div class="seg" id="psize"><button data-v="a4">A4</button><button data-v="letter">Letter</button><button data-v="fit">Sesuai foto</button></div>
       </div>
-      <div class="field">Kualitas
+      <div class="field" id="qualField">Kualitas
         <div class="seg" id="quality"><button data-v="high">Terbaik</button><button data-v="medium">Sedang</button><button data-v="small">Kecil</button></div>
       </div>
+      <div class="field" id="limitField">Batas ukuran file
+        <div class="seg" id="limit"><button data-v="0">Bebas</button><button data-v="2000">2 MB</button><button data-v="1000">1 MB</button><button data-v="500">500 KB</button></div>
+      </div>
+      <label class="optrow"><span><b>Teks bisa dicari</b><small>Tulisan di PDF bisa dicari & disalin</small></span><input type="checkbox" id="optText" class="switch"></label>
+      <label class="optrow"><span><b>Kunci dengan kata sandi</b><small>PDF hanya bisa dibuka dengan sandi</small></span><input type="checkbox" id="optLock" class="switch"></label>
+      <div id="passWrap" hidden><input id="pdfPass" type="text" placeholder="Kata sandi" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="32"></div>
       <button id="buildBtn" class="btn primary full">Buat PDF</button>
     </div>
     <!-- Step 2: the finished PDF → what to do with it -->
@@ -635,6 +687,8 @@
     <div class="ocrbar"><button id="ocrCopy" class="btn primary"><i class="ic" data-ic="copy"></i>Salin</button><button id="ocrShare" class="btn ghost"><i class="ic" data-ic="share"></i>Bagikan</button></div>
   </div>
 </div>
+
+<div id="undo" class="undo" hidden><span id="undoMsg"></span><button id="undoBtn">Urungkan</button><i></i></div>
 
 <div id="sent" hidden><div class="sentbox"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15.5 27l7 7 14-15"/></svg><span id="sentMsg">Terkirim</span></div></div>
 
@@ -698,7 +752,7 @@ function closeLayer(el, ms = 320) {
   return new Promise(r => setTimeout(() => { if (el.classList.contains('out')) { el.hidden = true; el.classList.remove('out'); } r(); }, ms));
 }
 // Bump APP_VERSION (and version.json "web") on every published change.
-const APP_VERSION = '1.5.0';
+const APP_VERSION = '1.6.0';
 const SITE = 'https://jcobwdqw.github.io/pdf-scanner/';
 const WEB_FILES = ['index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const MAX_DIM = 4096; // keeps the full detail of 12-MP phone photos
@@ -736,6 +790,10 @@ const ICONS = {
   undo:'M9 14.5 4 9.5l5-5M4 9.5h10.5a5.5 5.5 0 0 1 0 11H11',
   copy:'M8.5 8.5V5.5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-3M5.5 8.5h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z',
   resize:'M9 20H4v-5M20 9V4h-5M4 20 20 4',
+  idcard:'M3.5 7a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2zM9 11.5a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM5 16c.6-1.3 1.7-2 3-2s2.4.7 3 2M13.5 10h4.5M13.5 13.5h3',
+  folder:'M3.5 7.5a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2zM12 11v5M9.5 13.5 12 16l2.5-2.5',
+  merge:'M6 4v4a4 4 0 0 0 4 4h4a4 4 0 0 1 4 4v4M18 4v4a4 4 0 0 1-4 4M15.5 17.5 18 20l2.5-2.5',
+  plus:'M12 5v14M5 12h14',
   home:'M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15V15h-6v5.5H5.5A1.5 1.5 0 0 1 4 19z',
   clock:'M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0zM12 7.5V12l3 2',
   crop:'M7 3v13.5A.5.5 0 0 0 7.5 17H21M3 7h13.5a.5.5 0 0 1 .5.5V21',
@@ -1198,7 +1256,7 @@ const SCREENS = { home: '#home', hist: '#hist', doc: '#docView' };
 let selMode = false;
 const selected = new Set();
 const isSel = p => selected.has(p.id);
-const settings = Object.assign({ filter: 'original', size: 'a4', quality: 'high', grid: false, autocrop: true }, JSON.parse(localStorage.getItem('settings') || '{}'));
+const settings = Object.assign({ filter: 'original', size: 'a4', quality: 'high', grid: false, autocrop: true, limit: '0', ocrPdf: false }, JSON.parse(localStorage.getItem('settings') || '{}'));
 // v1.4: photos stay exactly as taken (effect only when the user picks one) and PDFs keep full quality
 if (!localStorage.getItem('defaults14')) { settings.filter = 'original'; settings.quality = 'high'; try { localStorage.setItem('defaults14', '1'); localStorage.setItem('settings', JSON.stringify(settings)); } catch (e) {} }
 const saveSettings = () => { try { localStorage.setItem('settings', JSON.stringify(settings)); } catch (e) {} };
@@ -1379,19 +1437,91 @@ async function renameDoc(d) {
   d.name = v.trim().slice(0, 80); d.updated = Date.now(); saveDocs();
   updDocUI(); renderHome();
 }
-async function deleteDoc(d, el) {
-  if (!await ask(`Hapus “${d.name}”?`, `${d.pages.length} halaman di dalamnya ikut terhapus.`, 'Hapus')) return;
+/* ----- undo: deleted things wait a few seconds before they are really gone ----- */
+let undoJob = null;
+const trashGet = () => { try { return JSON.parse(localStorage.getItem('trash') || '[]'); } catch (e) { return []; } };
+const trashSet = t => { try { localStorage.setItem('trash', JSON.stringify(t)); } catch (e) {} };
+const trashAdd = ids => trashSet(trashGet().concat(ids));
+const trashDrop = ids => { const k = new Set(ids); trashSet(trashGet().filter(id => !k.has(id))); };
+function offerUndo(msg, restore, purge = () => {}) {
+  if (undoJob) undoJob.commit();
+  const el = $('#undo'), job = {};
+  const hide = () => { if (undoJob !== job) return; undoJob = null; document.body.classList.remove('undoing'); closeLayer(el, 300); };
+  job.commit = () => { clearTimeout(job.t); hide(); purge(); };
+  job.undo = () => { clearTimeout(job.t); hide(); restore(); buzz(8); };
+  job.t = setTimeout(job.commit, 6000);
+  undoJob = job;
+  $('#undoMsg').textContent = msg;
+  el.classList.toggle('top', $('#editor').classList.contains('open'));
+  const bar = el.querySelector('i'); bar.replaceWith(bar.cloneNode()); // restart the countdown line
+  openLayer(el); document.body.classList.add('undoing');
+}
+$('#undoBtn').onclick = () => undoJob && undoJob.undo();
+// Takes pages out of a document; they come back with "Urungkan".
+function trashPages(list, doc = cur) {
+  if (!doc || !list.length) return;
+  const ids = list.map(p => p.id), set = new Set(ids);
+  const pos = list.map(p => [p.id, doc.pages.indexOf(p.id)]).filter(x => x[1] >= 0).sort((a, b) => a[1] - b[1]);
+  doc.pages = doc.pages.filter(id => !set.has(id)); doc.updated = Date.now();
+  if (doc === cur) pages = pages.filter(p => !set.has(p.id));
+  ids.forEach(id => selected.delete(id));
+  saveDocs(); lastPdf = null; trashAdd(ids);
+  offerUndo(ids.length > 1 ? `${ids.length} halaman dihapus` : 'Halaman dihapus', () => {
+    if (!docs.includes(doc)) docs.push(doc);
+    pos.forEach(([id, i]) => doc.pages.splice(Math.min(i, doc.pages.length), 0, id));
+    if (doc === cur) pages = doc.pages.map(id => store.get(id)).filter(Boolean);
+    trashDrop(ids); saveDocs(); lastPdf = null;
+    if (doc === cur) renderDoc();
+    renderHome();
+  }, () => { removePages(list); trashDrop(ids); });
+}
+async function deleteDoc(d) {
   await leave([...document.querySelectorAll(`.doc[data-id="${d.id}"]`)]);
-  removePages(d.pages.map(id => store.get(id)).filter(Boolean));
+  const i = docs.indexOf(d), recs = d.pages.map(id => store.get(id)).filter(Boolean), ids = d.pages.slice();
+  docs = docs.filter(x => x !== d); saveDocs(); renderHome(); trashAdd(ids);
+  offerUndo(`“${d.name}” dihapus`, () => { docs.splice(Math.max(0, i), 0, d); trashDrop(ids); saveDocs(); renderHome(); },
+    () => { removePages(recs); trashDrop(ids); });
+}
+// Gabungkan: all pages of one document go to the end of another.
+async function mergeDoc(d, anchor) {
+  const others = docs.filter(x => x !== d && x.pages.length).sort((a, b) => b.updated - a.updated).slice(0, 8);
+  if (!others.length) return toast('Belum ada dokumen lain');
+  const t = await showMenu(anchor, others.map(x => ({ label: x.name, icon: 'doc', value: x.id })));
+  const target = docs.find(x => x.id === t); if (!target) return;
+  const before = target.pages.slice(), i = docs.indexOf(d);
+  target.pages = target.pages.concat(d.pages); target.updated = Date.now();
   docs = docs.filter(x => x !== d); saveDocs(); renderHome();
+  offerUndo(`Digabung ke “${target.name}”`, () => { target.pages = before; docs.splice(Math.max(0, i), 0, d); saveDocs(); renderHome(); });
+}
+// Pindahkan: selected pages go to another (or a new) document.
+async function moveSelected() {
+  const list = pages.filter(isSel); if (!list.length || !cur) return;
+  const from = cur, others = docs.filter(x => x !== from && x.pages.length).sort((a, b) => b.updated - a.updated).slice(0, 7);
+  const v = await showMenu($('#moveSelBtn'), [...others.map(x => ({ label: x.name, icon: 'doc', value: x.id })), { label: 'Dokumen baru', icon: 'plus', value: 'new' }]);
+  if (!v) return;
+  const target = v === 'new' ? newDoc() : docs.find(x => x.id === v); if (!target) return;
+  const ids = list.map(p => p.id), set = new Set(ids), fromBefore = from.pages.slice(), toBefore = target.pages.slice();
+  await leave(list.map(p => cardOf(p.id)));
+  from.pages = from.pages.filter(id => !set.has(id)); pages = pages.filter(p => !set.has(p.id));
+  target.pages = target.pages.concat(ids); target.updated = from.updated = Date.now();
+  selected.clear(); selMode = false; saveDocs(); lastPdf = null;
+  renderDoc(); renderHome();
+  offerUndo(`${ids.length} halaman dipindah ke “${target.name}”`, () => {
+    from.pages = fromBefore; target.pages = toBefore;
+    if (v === 'new' && !toBefore.length) docs = docs.filter(x => x !== target);
+    if (cur === from) pages = from.pages.map(id => store.get(id)).filter(Boolean);
+    saveDocs(); renderDoc(); renderHome();
+  });
 }
 async function docMenu(d, anchor, el) {
   buzz(10);
   const v = await showMenu(anchor, [
     { label: 'Ganti nama', icon: 'edit', value: 'rename' },
+    ...(docs.some(x => x !== d && x.pages.length) ? [{ label: 'Gabungkan ke…', icon: 'merge', value: 'merge' }] : []),
     { label: 'Hapus', icon: 'delete', value: 'del', danger: true }
   ]);
   if (v === 'rename') renameDoc(d);
+  else if (v === 'merge') mergeDoc(d, anchor);
   else if (v === 'del') deleteDoc(d, el);
 }
 ['#docList', '#recent'].forEach(sel => {
@@ -1430,7 +1560,7 @@ function updDocUI() {
   $('#selAllBtn').hidden = !selMode;
   $('#selAllBtn').textContent = n && n === pages.length ? 'Batal pilih' : 'Pilih semua';
   $('#selCount').textContent = n ? `${n} dipilih` : 'Pilih halaman';
-  $('#delSelBtn').disabled = !n;
+  $('#delSelBtn').disabled = $('#moveSelBtn').disabled = !n;
   $('#exportBtn').disabled = selMode ? !n : !pages.length;
   $('#exportBtn').classList.toggle('hide', !pages.length);
   $('#exportLbl').textContent = selMode && n ? `Ekspor ${n} halaman` : 'Ekspor PDF';
@@ -1470,13 +1600,8 @@ function toggleSel(card) {
 }
 async function deletePages(list) {
   if (!list.length) return;
-  const one = list.length === 1;
-  if (!await ask(one ? 'Hapus halaman ini?' : `Hapus ${list.length} halaman?`, 'Tindakan ini tidak bisa dibatalkan.', 'Hapus')) return;
   await leave(list.map(p => cardOf(p.id)));
-  const ids = new Set(list.map(p => p.id));
-  pages = pages.filter(p => !ids.has(p.id)); removePages(list);
-  list.forEach(p => selected.delete(p.id));
-  saveOrder(); lastPdf = null;
+  trashPages(list);
   if (!pages.length && selMode) selMode = false;
   renderDoc();
 }
@@ -1653,7 +1778,7 @@ async function loadPage(dir) {
   busy('Membuka…');
   try {
     const [src, out] = await Promise.all([blobToCanvas(rec.srcBlob), blobToCanvas(rec.outBlob, 1e9)]); // full size: preview = PDF
-    draft = { rec, src, corners: rec.corners.map(p => ({ ...p })), filter: rec.filter, sigs: (rec.sigs || []).map(g => ({ ...g })), warped: null, out, dirty: false, step: 'filter' };
+    draft = { rec, src, corners: rec.corners.map(p => ({ ...p })), filter: rec.filter, whole: !!rec.whole, sigs: (rec.sigs || []).map(g => ({ ...g })), warped: null, out, dirty: false, step: 'filter' };
     drawFilterPreviews();
     setStep('filter', dir);
   } catch (e) { note(e); }
@@ -1666,7 +1791,7 @@ async function savePage() {
     const r = draft.rec;
     if (draft.srcChanged && !r.origBlob) r.origBlob = r.srcBlob; // keep the photo as taken for "Kembalikan"
     if (draft.restored) delete r.origBlob;
-    r.sigs = draft.sigs;
+    r.sigs = draft.sigs; r.whole = draft.whole;
     await commitPage(r, draft.src, draft.corners, draft.filter, draft.out); draft.dirty = false;
   }
   catch (e) { note('Gagal menyimpan: ' + e.message); }
@@ -1687,7 +1812,7 @@ async function finishReview() {
   if (fresh && n) toast(n > 1 ? `${n} halaman tersimpan` : 'Halaman tersimpan');
 }
 function closeEditor() {
-  draft = null;
+  draft = null; $('#undo').classList.remove('top');
   const e = $('#editor');
   if (REDUCED) { e.classList.remove('open'); return; }
   e.classList.add('out');
@@ -1706,14 +1831,30 @@ function setStep(step, dir = 0) {
   $('#prevPg').disabled = crop || sign || i === 0;
   $('#nextPg').disabled = crop || sign || i >= n - 1;
   document.querySelectorAll('.fopt').forEach(c => c.classList.toggle('on', c.dataset.f === draft.filter));
+  updWholeSeg();
   layout();
   const v = $('#view'), cls = dir > 0 ? 'slideL' : dir < 0 ? 'slideR' : 'swap';
   v.classList.remove('swap', 'slideL', 'slideR'); void v.offsetWidth; v.classList.add(cls);
 }
+// "Foto utuh" shows the whole photo; the tracked outline is kept so the user can switch back.
+const effCorners = () => draft.whole ? fullCorners(draft.src) : draft.corners;
+$('#wholeSeg').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b || !draft) return;
+  const w = b.dataset.w === '1';
+  if (w === draft.whole) return;
+  draft.whole = w; draft.dirty = true; buzz(6);
+  updWholeSeg();
+  await refreshPreview(true);
+  setStep('filter');
+});
+function updWholeSeg() {
+  $('#wholeSeg').classList.toggle('full', draft.whole);
+  document.querySelectorAll('#wholeSeg button').forEach(b => b.classList.toggle('on', (b.dataset.w === '1') === draft.whole));
+}
 async function refreshPreview(rewarp) {
   busy(rewarp ? 'Meluruskan dokumen…' : 'Menerapkan efek…');
   await nextFrame();
-  if (rewarp || !draft.warped) { draft.warped = warp(draft.src, draft.corners); drawFilterPreviews(); }
+  if (rewarp || !draft.warped) { draft.warped = warp(draft.src, effCorners()); drawFilterPreviews(); }
   draft.out = applyFilter(draft.warped, draft.filter);
   await drawSigs(draft.out, draft.sigs);
   busy();
@@ -1724,7 +1865,7 @@ function drawFilterPreviews() {
   if (!src) { // quick low-res straighten just for the previews
     const k = Math.min(1, 600 / Math.max(draft.src.width, draft.src.height));
     const small = drawScaled(draft.src, Math.max(1, Math.round(draft.src.width * k)), Math.max(1, Math.round(draft.src.height * k)));
-    src = warp(small, draft.corners.map(p => ({ x: p.x * k, y: p.y * k })));
+    src = warp(small, effCorners().map(p => ({ x: p.x * k, y: p.y * k })));
   }
   const W = 140, H = 180, s = Math.max(W / src.width, H / src.height);
   const scaled = drawScaled(src, Math.max(1, Math.round(src.width * s)), Math.max(1, Math.round(src.height * s)));
@@ -1827,17 +1968,23 @@ $('#autoBtn').onclick = () => {
   if (c.every((p, i) => p.x === fullCorners(draft.src)[i].x && p.y === fullCorners(draft.src)[i].y)) toast('Tepi dokumen tidak ditemukan. Geser titik biru secara manual.');
   draft.corners = c; drawCrop();
 };
-$('#cropBtn').onclick = () => { if (!draft) return; draft.backup = { corners: draft.corners.map(p => ({ ...p })), src: draft.src, dirty: draft.dirty }; setStep('crop'); };
+$('#cropBtn').onclick = () => {
+  if (!draft) return;
+  draft.backup = { corners: draft.corners.map(p => ({ ...p })), src: draft.src, dirty: draft.dirty, whole: draft.whole };
+  if (draft.whole) { draft.whole = false; draft.dirty = true; } // cutting means the cropped version
+  setStep('crop');
+};
 // "Batal" in the crop step: forget the moved corners
 $('#backBtn').onclick = () => {
   if (draft && draft.step === 'sign') { sigDraft = null; return setStep('filter'); }
+  if (draft && draft.step === 'crop' && draft.backup && draft.backup.whole) { Object.assign(draft, draft.backup); refreshPreview(true).then(() => setStep('filter')); return; }
   if (!draft || draft.step !== 'crop') return;
-  Object.assign(draft, draft.backup); setStep('filter');
+  Object.assign(draft, draft.backup); if (draft.backup.whole) draft.warped = null; setStep('filter');
 };
 $('#nextBtn').onclick = async () => {
   if (!draft) return;
   if (draft.step === 'crop') {
-    const bk = draft.backup, changed = draft.src !== bk.src || draft.corners.some((p, i) => p.x !== bk.corners[i].x || p.y !== bk.corners[i].y);
+    const bk = draft.backup, changed = draft.src !== bk.src || bk.whole || draft.corners.some((p, i) => p.x !== bk.corners[i].x || p.y !== bk.corners[i].y);
     if (changed || !draft.warped) { draft.dirty = draft.dirty || changed; await refreshPreview(true); }
     return setStep('filter');
   }
@@ -1848,11 +1995,10 @@ $('#prevPg').onclick = () => movePage(-1);
 $('#nextPg').onclick = () => movePage(1);
 $('#delPgBtn').onclick = async () => {
   if (!draft) return;
-  if (!await ask('Hapus halaman ini?', 'Tindakan ini tidak bisa dibatalkan.', 'Hapus')) return;
   const p = draft.rec;
-  pages = pages.filter(x => x.id !== p.id); removePages([p]); saveOrder();
+  trashPages([p]);
   review.ids.splice(review.i, 1); draft = null;
-  if (!review.ids.length) { review = null; closeEditor(); renderDoc(); renderHome(); if (!pages.length) leaveDoc(); return; }
+  if (!review.ids.length) { review = null; closeEditor(); renderDoc(); renderHome(); $('#undo').classList.remove('top'); return; }
   review.i = Math.min(review.i, review.ids.length - 1);
   loadPage(0);
 };
@@ -1866,7 +2012,7 @@ $('#origBtn').onclick = async () => {
     else if (draft.srcChanged) { draft.src = await blobToCanvas(r.srcBlob); draft.srcChanged = false; }
     draft.corners = o ? o.corners.map(p => ({ ...p })) : detectDocument(draft.src);
     draft.filter = o ? o.filter : 'original';
-    draft.sigs = []; draft.dirty = true; draft.warped = null;
+    draft.sigs = []; draft.whole = false; draft.dirty = true; draft.warped = null;
     busy();
     await refreshPreview(true);
     setStep('filter');
@@ -1880,7 +2026,7 @@ async function replacePhoto(rec, c, corners) {
   try {
     corners = corners || (settings.autocrop ? detectDocument(c) : fullCorners(c));
     const f = draft && draft.rec === rec ? draft.filter : rec.filter;
-    delete rec.origBlob; rec.sigs = [];
+    delete rec.origBlob; rec.sigs = []; rec.whole = false;
     await commitPage(rec, c, corners, f, applyFilter(warp(c, corners), f));
     rec.orig = { corners: corners.map(p => ({ ...p })), filter: f };
     safe(DB.put(rec));
@@ -2023,20 +2169,24 @@ let ocrWorker = null;
 function loadScript(src) {
   return new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = () => rej(new Error('offline')); document.head.appendChild(sc); });
 }
-async function readText(canvas) {
+let ocrLabel = '';
+async function ocrRead(canvas) {
   if (!window.Tesseract) await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
   if (!ocrWorker) ocrWorker = Tesseract.createWorker('ind+eng', 1, {
-    logger: m => { if (m.status === 'recognizing text') busy(`Membaca teks… ${Math.round(m.progress * 100)}%`); else if (/load|init/.test(m.status)) busy('Menyiapkan pembaca teks…'); }
+    logger: m => { if (m.status === 'recognizing text') busy(`${ocrLabel || 'Membaca teks'}… ${Math.round(m.progress * 100)}%`); else if (/load|init/.test(m.status)) busy('Menyiapkan pembaca teks…'); }
   });
   const w = await ocrWorker;
-  const { data } = await w.recognize(canvas);
-  return data.text.replace(/\n{3,}/g, '\n\n').trim();
+  return (await w.recognize(canvas)).data;
+}
+async function readText(canvas) {
+  ocrLabel = '';
+  return (await ocrRead(canvas)).text.replace(/\n{3,}/g, '\n\n').trim();
 }
 $('#ocrBtn').onclick = async () => {
   if (!draft) return;
   busy('Menyiapkan pembaca teks…');
   try {
-    const src = draft.warped || warp(draft.src, draft.corners);
+    const src = draft.warped || warp(draft.src, effCorners());
     const k = Math.min(1, 2400 / Math.max(src.width, src.height));
     const text = await readText(applyFilter(k < 1 ? drawScaled(src, Math.round(src.width * k), Math.round(src.height * k)) : src, 'gray'));
     busy();
@@ -2079,17 +2229,88 @@ $('#ocrSheet [data-close]').onclick = () => closeLayer($('#ocrSheet'));
 window.addEventListener('resize', () => requestAnimationFrame(layout));
 
 /* ---------------- PDF ---------------- */
-function buildPdf(items, size) {
-  const enc = new TextEncoder(), parts = [], xref = [];
+/* MD5 and RC4, only for the PDF password (standard security handler, revision 3, 128-bit). */
+function md5(bytes) {
+  const K = new Uint32Array(64), S = [7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21];
+  for (let i = 0; i < 64; i++) K[i] = Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296);
+  const n = bytes.length, total = ((n + 8) >>> 6) + 1, m = new Uint32Array(total * 16);
+  for (let i = 0; i < n; i++) m[i >> 2] |= bytes[i] << ((i % 4) * 8);
+  m[n >> 2] |= 0x80 << ((n % 4) * 8);
+  m[total * 16 - 2] = (n * 8) >>> 0; m[total * 16 - 1] = Math.floor(n / 536870912);
+  let a0 = 0x67452301, b0 = 0xefcdab89, c0 = 0x98badcfe, d0 = 0x10325476;
+  for (let o = 0; o < m.length; o += 16) {
+    let a = a0, b = b0, c = c0, d = d0;
+    for (let i = 0; i < 64; i++) {
+      let f, g;
+      if (i < 16) { f = (b & c) | (~b & d); g = i; }
+      else if (i < 32) { f = (d & b) | (~d & c); g = (5 * i + 1) % 16; }
+      else if (i < 48) { f = b ^ c ^ d; g = (3 * i + 5) % 16; }
+      else { f = c ^ (b | ~d); g = (7 * i) % 16; }
+      const t = d; d = c; c = b;
+      const x = (a + f + K[i] + m[o + g]) >>> 0, sh = S[(i >> 4) * 4 + (i % 4)];
+      b = (b + ((x << sh) | (x >>> (32 - sh)))) >>> 0; a = t;
+    }
+    a0 = (a0 + a) >>> 0; b0 = (b0 + b) >>> 0; c0 = (c0 + c) >>> 0; d0 = (d0 + d) >>> 0;
+  }
+  const out = new Uint8Array(16);
+  [a0, b0, c0, d0].forEach((v, i) => { for (let k = 0; k < 4; k++) out[i * 4 + k] = (v >>> (8 * k)) & 255; });
+  return out;
+}
+function rc4(key, data) {
+  const S = new Uint8Array(256), out = new Uint8Array(data.length);
+  for (let i = 0; i < 256; i++) S[i] = i;
+  for (let i = 0, j = 0; i < 256; i++) { j = (j + S[i] + key[i % key.length]) & 255; [S[i], S[j]] = [S[j], S[i]]; }
+  for (let k = 0, i = 0, j = 0; k < data.length; k++) {
+    i = (i + 1) & 255; j = (j + S[i]) & 255; [S[i], S[j]] = [S[j], S[i]];
+    out[k] = data[k] ^ S[(S[i] + S[j]) & 255];
+  }
+  return out;
+}
+const cat = (...a) => { const o = new Uint8Array(a.reduce((t, x) => t + x.length, 0)); let p = 0; a.forEach(x => { o.set(x, p); p += x.length; }); return o; };
+const latin1 = s => Uint8Array.from(s, ch => { const c = ch.charCodeAt(0); return c < 256 ? c : 63; });
+const hex = b => [...b].map(x => x.toString(16).padStart(2, '0')).join('');
+function pdfSecurity(password) {
+  const PAD = Uint8Array.from([0x28, 0xBF, 0x4E, 0x5E, 0x4E, 0x75, 0x8A, 0x41, 0x64, 0x00, 0x4E, 0x56, 0xFF, 0xFA, 0x01, 0x08, 0x2E, 0x2E, 0x00, 0xB6, 0xD0, 0x68, 0x3E, 0x80, 0x2F, 0x0C, 0xA9, 0xFE, 0x64, 0x53, 0x69, 0x7A]);
+  const padPw = pw => { const b = latin1(pw).slice(0, 32); return cat(b, PAD.slice(0, 32 - b.length)); };
+  const id = crypto.getRandomValues(new Uint8Array(16)), P = -4, pb = Uint8Array.from([P & 255, (P >> 8) & 255, (P >> 16) & 255, (P >> 24) & 255]);
+  const pw = padPw(password);
+  let h = md5(pw); for (let i = 0; i < 50; i++) h = md5(h);         // owner key (owner = user password)
+  let O = rc4(h, pw); for (let i = 1; i <= 19; i++) O = rc4(h.map(x => x ^ i), O);
+  let k = md5(cat(pw, O, pb, id)); for (let i = 0; i < 50; i++) k = md5(k); // file key
+  let U = rc4(k, md5(cat(PAD, id))); for (let i = 1; i <= 19; i++) U = rc4(k.map(x => x ^ i), U);
+  U = cat(U, new Uint8Array(16));
+  return { id, key: k, dict: `<< /Filter /Standard /V 2 /R 3 /Length 128 /P ${P} /O <${hex(O)}> /U <${hex(U)}> >>`,
+    enc: (n, data) => rc4(md5(cat(k, Uint8Array.from([n & 255, (n >> 8) & 255, (n >> 16) & 255, 0, 0]))), data) };
+}
+// Invisible text over the picture: search & copy work, the page still looks like the photo.
+const measureCtx = mkCanvas(1, 1).getContext('2d');
+function textLayer(words, dx, dy, dw, dh, f) {
+  if (!words || !words.length) return '';
+  measureCtx.font = '100px Helvetica, Arial, sans-serif';
+  let t = 'BT 3 Tr\n';
+  for (const w of words) {
+    const txt = w.t.replace(/[^\x20-\xff]/g, '?');
+    const fs = Math.max(1, (w.y1 - w.y0) * dh * 0.92), bw = (w.x1 - w.x0) * dw;
+    const nat = measureCtx.measureText(txt).width / 100 * fs, tz = nat > 0 ? Math.max(10, Math.min(400, bw / nat * 100)) : 100;
+    const esc = txt.replace(/[\\()]/g, m => '\\' + m);
+    t += `/F1 ${f(fs)} Tf ${f(tz)} Tz 1 0 0 1 ${f(dx + w.x0 * dw)} ${f(dy + (1 - w.y1) * dh + fs * 0.2)} Tm (${esc}) Tj\n`;
+  }
+  return t + 'ET';
+}
+function buildPdf(items, size, opts = {}) {
+  const parts = [], xref = [];
   let pos = 0;
-  const add = d => { if (typeof d === 'string') d = enc.encode(d); parts.push(d); pos += d.byteLength; };
+  const add = d => { if (typeof d === 'string') d = latin1(d); parts.push(d); pos += d.byteLength; };
   const obj = n => { xref[n] = pos; add(`${n} 0 obj\n`); };
   const f = v => (Math.round(v * 100) / 100).toString();
+  const sec = opts.password ? pdfSecurity(opts.password) : null;
+  const stream = (n, dict, data) => { if (sec) data = sec.enc(n, data); obj(n); add(`<< ${dict} /Length ${data.byteLength} >>\nstream\n`); add(data); add('\nendstream\nendobj\n'); };
   add(new Uint8Array([37, 80, 68, 70, 45, 49, 46, 52, 10, 37, 226, 227, 207, 211, 10])); // %PDF-1.4 + binary marker
-  const n = items.length, total = 2 + n * 3;
+  const n = items.length, hasText = items.some(it => it.words && it.words.length);
+  const font = 3 + n * 3, encObj = font + (hasText ? 1 : 0), total = encObj - 1 + (sec ? 1 : 0);
   obj(1); add('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
   obj(2); add(`<< /Type /Pages /Kids [${items.map((_, i) => `${3 + i * 3} 0 R`).join(' ')}] /Count ${n} >>\nendobj\n`);
-  items.forEach(({ data, w, h }, i) => {
+  items.forEach(({ data, w, h, words }, i) => {
     let pw, ph;
     if (size === 'fit') { pw = 595.28; ph = pw * h / w; }
     else {
@@ -2097,18 +2318,19 @@ function buildPdf(items, size) {
       if (w > h) [pw, ph] = [ph, pw];
     }
     const s = Math.min(pw / w, ph / h), dw = w * s, dh = h * s, x = (pw - dw) / 2, y = (ph - dh) / 2;
-    const pn = 3 + i * 3, cn = pn + 1, im = pn + 2;
-    obj(pn); add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(pw)} ${f(ph)}] /Resources << /XObject << /Im${i} ${im} 0 R >> /ProcSet [/PDF /ImageC] >> /Contents ${cn} 0 R >>\nendobj\n`);
-    const content = `q ${f(dw)} 0 0 ${f(dh)} ${f(x)} ${f(y)} cm /Im${i} Do Q`;
-    obj(cn); add(`<< /Length ${content.length} >>\nstream\n${content}\nendstream\nendobj\n`);
-    obj(im); add(`<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${data.byteLength} >>\nstream\n`);
-    add(data); add('\nendstream\nendobj\n');
+    const pn = 3 + i * 3, cn = pn + 1, im = pn + 2, txt = textLayer(words, x, y, dw, dh, f);
+    obj(pn); add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(pw)} ${f(ph)}] /Resources << /XObject << /Im${i} ${im} 0 R >>${txt ? ` /Font << /F1 ${font} 0 R >>` : ''} /ProcSet [/PDF /ImageC${txt ? ' /Text' : ''}] >> /Contents ${cn} 0 R >>\nendobj\n`);
+    stream(cn, '', latin1(`q ${f(dw)} 0 0 ${f(dh)} ${f(x)} ${f(y)} cm /Im${i} Do Q\n${txt}`));
+    stream(im, `/Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode`, data);
   });
+  if (hasText) { obj(font); add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n'); }
+  if (sec) { obj(encObj); add(`${sec.dict}\nendobj\n`); }
   const xrefPos = pos;
   let t = `xref\n0 ${total + 1}\n0000000000 65535 f \n`;
   for (let k = 1; k <= total; k++) t += String(xref[k]).padStart(10, '0') + ' 00000 n \n';
   add(t);
-  add(`trailer\n<< /Size ${total + 1} /Root 1 0 R /Info << /Producer (PDF Scanner) >> >>\nstartxref\n${xrefPos}\n%%EOF\n`);
+  const id = sec ? sec.id : crypto.getRandomValues(new Uint8Array(16));
+  add(`trailer\n<< /Size ${total + 1} /Root 1 0 R${sec ? ` /Encrypt ${encObj} 0 R` : ' /Info << /Producer (PDF Scanner) >>'} /ID [<${hex(id)}> <${hex(id)}>] >>\nstartxref\n${xrefPos}\n%%EOF\n`);
   return new Blob(parts, { type: 'application/pdf' });
 }
 function defaultName() {
@@ -2123,40 +2345,85 @@ function sheetStep(result) {
   $('#stepResult').hidden = !result;
   $('#sheetTitle').textContent = result ? 'PDF siap' : 'Ekspor PDF';
 }
+function updLimit() { $('#qualField').classList.toggle('dim', segVal('limit') !== '0'); }
 function openSheet() {
   $('#fname').value = cur ? cur.name : defaultName();
-  setSeg('psize', settings.size); setSeg('quality', settings.quality);
+  setSeg('psize', settings.size); setSeg('quality', settings.quality); setSeg('limit', settings.limit || '0'); updLimit();
+  $('#optText').checked = !!settings.ocrPdf; $('#optLock').checked = false; $('#pdfPass').value = ''; $('#passWrap').hidden = true;
   lastPdf = null;
   sheetStep(false);
   openLayer($('#sheet'));
 }
+// Steps tried from sharpest to smallest when the PDF must stay under a size.
+const LEVELS = [[2400, .85], [2000, .78], [1700, .7], [1450, .62], [1250, .55], [1050, .5], [900, .45], [760, .4], [620, .35], [500, .3]];
+async function pageWords(p, label) {
+  const key = `${p.outW}x${p.outH}:${p.outBlob.size}`;
+  if (p.ocr && p.ocr.key === key) return p.ocr.words;
+  const c = await blobToCanvas(p.outBlob, 2200);
+  ocrLabel = label;
+  const data = await ocrRead(applyFilter(c, 'gray'));
+  const words = (data.words || []).filter(w => w.text.trim() && w.confidence > 30).map(w => ({ t: w.text, x0: w.bbox.x0 / c.width, y0: w.bbox.y0 / c.height, x1: w.bbox.x1 / c.width, y1: w.bbox.y1 / c.height }));
+  p.ocr = { key, words }; safe(DB.put(p));
+  return words;
+}
 async function buildFromPages() {
-  const q = segVal('quality'), size = segVal('psize'), items = [], list = selMode && selected.size ? pages.filter(isSel) : pages;
-  settings.size = size; settings.quality = q; saveSettings();
+  const q = segVal('quality'), size = segVal('psize'), limit = +segVal('limit') || 0, list = selMode && selected.size ? pages.filter(isSel) : pages;
+  const withText = $('#optText').checked, lock = $('#optLock').checked, pass = $('#pdfPass').value;
+  settings.size = size; settings.quality = q; settings.limit = String(limit); settings.ocrPdf = withText; saveSettings();
   if (!list.length) return;
+  if (lock && !pass) { $('#pdfPass').focus(); return toast('Isi kata sandi dulu'); }
   busy('Membuat PDF…');
   try {
-    for (let i = 0; i < list.length; i++) {
-      busy(`Menyiapkan halaman ${i + 1} dari ${list.length}…`);
-      await nextFrame();
-      const p = list[i];
-      let blob = p.outBlob, w = p.outW, h = p.outH;
-      if (q !== 'high') {
-        const c = await blobToCanvas(blob, q === 'medium' ? 1800 : 1240);
-        blob = await toBlob(c, q === 'medium' ? 0.72 : 0.55);
-        w = c.width; h = c.height;
+    let items = [], note2 = '';
+    if (limit) {
+      // every page encoded at every step once, then the sharpest step that fits is used
+      const per = [];
+      for (let i = 0; i < list.length; i++) {
+        busy(`Menyesuaikan ukuran ${i + 1} dari ${list.length}…`); await nextFrame();
+        const c = await blobToCanvas(list[i].outBlob, LEVELS[0][0]), opts = [];
+        for (const [dim, jq] of LEVELS) {
+          const k = Math.min(1, dim / Math.max(c.width, c.height)), w = Math.max(1, Math.round(c.width * k)), h = Math.max(1, Math.round(c.height * k));
+          opts.push({ blob: await toBlob(k < 1 ? drawScaled(c, w, h) : c, jq), w, h });
+        }
+        per.push(opts);
       }
-      items.push({ data: new Uint8Array(await blob.arrayBuffer()), w, h });
+      const budget = limit * 1024 - 3000 - list.length * (withText ? 6000 : 600);
+      let lv = LEVELS.findIndex((_, l) => per.reduce((t, o) => t + o[l].blob.size, 0) <= budget);
+      if (lv < 0) { lv = LEVELS.length - 1; note2 = 'Sudah dikecilkan semaksimal mungkin'; }
+      for (const o of per) items.push({ data: new Uint8Array(await o[lv].blob.arrayBuffer()), w: o[lv].w, h: o[lv].h });
+    } else {
+      for (let i = 0; i < list.length; i++) {
+        busy(`Menyiapkan halaman ${i + 1} dari ${list.length}…`);
+        await nextFrame();
+        const p = list[i];
+        let blob = p.outBlob, w = p.outW, h = p.outH;
+        if (q !== 'high') {
+          const c = await blobToCanvas(blob, q === 'medium' ? 1800 : 1240);
+          blob = await toBlob(c, q === 'medium' ? 0.72 : 0.55);
+          w = c.width; h = c.height;
+        }
+        items.push({ data: new Uint8Array(await blob.arrayBuffer()), w, h });
+      }
     }
-    const pdf = buildPdf(items, size), name = fileName();
+    if (withText) {
+      for (let i = 0; i < list.length; i++) {
+        busy(`Membaca teks halaman ${i + 1} dari ${list.length}…`);
+        try { items[i].words = await pageWords(list[i], `Membaca teks halaman ${i + 1} dari ${list.length}`); }
+        catch (e) { ocrWorker = null; ocrLabel = ''; busy(); return note(e.message === 'offline' ? 'Teks bisa dicari butuh internet saat pertama kali dipakai.' : e); }
+      }
+      ocrLabel = '';
+    }
+    busy('Menyusun PDF…'); await nextFrame();
+    const pdf = buildPdf(items, size, { password: lock ? pass : '' }), name = fileName();
     lastPdf = { blob: pdf, name, file: new File([pdf], name, { type: 'application/pdf' }) };
     $('#resName').textContent = name;
-    $('#resMeta').textContent = `${list.length} halaman · ${fmtSize(pdf.size)}`;
+    $('#resMeta').textContent = `${list.length} halaman · ${fmtSize(pdf.size)}${lock ? ' · terkunci' : ''}`;
     const canShare = NATIVE || !!(navigator.canShare && navigator.canShare({ files: [lastPdf.file] }));
     $('#shareBtn').hidden = !canShare;
     $('#dlBtn').classList.toggle('primary', !canShare);
     $('#dlBtn').classList.toggle('ghost', canShare);
     sheetStep(true);
+    if (note2 || (limit && pdf.size > limit * 1024)) toast(`${note2 || 'Hampir pas'}: ${fmtSize(pdf.size)}`);
   } catch (e) { note('Gagal membuat PDF: ' + e.message); }
   busy();
 }
@@ -2220,7 +2487,9 @@ const setSeg = (id, v) => document.querySelectorAll(`#${id} button`).forEach(b =
 document.querySelectorAll('.seg').forEach(s => s.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   setSeg(s.id, b.dataset.v); buzz(5);
+  if (s.id === 'limit') updLimit();
 }));
+$('#optLock').addEventListener('change', e => { $('#passWrap').hidden = !e.target.checked; if (e.target.checked) setTimeout(() => $('#pdfPass').focus(), 50); });
 
 $('#exportBtn').onclick = openSheet;
 $('#homeBtn').onclick = () => { if (screen === 'home') return $('#home').scrollTo({ top: 0, behavior: 'smooth' }); screen === 'doc' ? (tab = 'home', leaveDoc()) : go('home'); };
@@ -2259,6 +2528,7 @@ $('#selAllBtn').onclick = () => {
   updDocUI();
 };
 $('#delSelBtn').onclick = () => deletePages(pages.filter(isSel));
+$('#moveSelBtn').onclick = moveSelected;
 
 /* ----- settings ----- */
 const OPTS = { filter: FILTERS, size: SIZES, quality: QUALITIES };
@@ -2297,7 +2567,13 @@ $('#introNext').onclick = () => {
 };
 
 /* ---------------- camera: many photos in a row, live edge outline ---------------- */
-let camStream = null, camQueue = Promise.resolve(), camShots = 0, camPending = 0, torchOn = false, camNew = [], camIC = null, camRetake = null;
+let camStream = null, camQueue = Promise.resolve(), camShots = 0, camPending = 0, torchOn = false, camNew = [], camIC = null, camRetake = null, camCard = null;
+// Card guide as fractions of the camera frame (ID-1 card: 85.6 × 54 mm)
+function cardGuide(W, H) {
+  const ar = 85.6 / 54;
+  let gw = W < H ? 0.84 : 0.6 * H * ar / W, gh = gw * W / ar / H;
+  return { x: (1 - gw) / 2, y: (1 - gh) / 2, w: gw, h: gh };
+}
 // Live look of each effect on the viewfinder (the saved photo gets the real effect).
 const LIVE_LOOK = { original: '', enhance: 'brightness(1.08) contrast(1.18) saturate(1.1)', gray: 'grayscale(1) contrast(1.08)', doc: 'grayscale(1) brightness(1.15) contrast(1.6)', bw: 'grayscale(1) brightness(1.2) contrast(3.2)' };
 let liveTarget = null, liveShow = null, liveSeen = 0, liveMiss = 0, liveHit = 0, liveLast = null, liveTimer = 0, liveRaf = 0;
@@ -2306,6 +2582,7 @@ function updCam() {
   $('#camThumb').hidden = !camShots || !!camRetake;
   $('#camCount').textContent = camShots;
   $('#camDoneLbl').textContent = camRetake ? 'Batal' : camShots ? 'Selesai' : 'Tutup';
+  $('#cardGuide').hidden = !camCard;
   $('#camDone').classList.toggle('go', camShots > 0 && !camRetake);
   $('#camVideo').style.filter = LIVE_LOOK[settings.filter] || '';
   $('#gridBtn').classList.toggle('on', !!settings.grid);
@@ -2381,7 +2658,7 @@ function liveDetect() {
     if (q) { liveHit = near(q, liveLast, .05) ? liveHit + 1 : 1; liveLast = q; liveMiss = 0; if (liveHit >= 2) { liveTarget = q; liveSeen = performance.now(); } }
     else if (++liveMiss > 2) { liveTarget = null; liveHit = 0; liveLast = null; }
     const hint = $('#camHint'), ok = !!liveTarget;
-    if (!hint.dataset.msg && hint.classList.contains('ok') !== ok) {
+    if (!hint.dataset.msg && !camCard && hint.classList.contains('ok') !== ok) {
       hint.classList.toggle('ok', ok);
       hint.textContent = ok ? 'Dokumen terdeteksi' : 'Arahkan ke dokumen';
     }
@@ -2395,6 +2672,7 @@ function liveDraw() {
   if (v.videoWidth) {
     const b = videoBox(), css = `left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px`;
     svg.style.cssText = css; $('#camGrid').style.cssText = css;
+    if (camCard) { const g = cardGuide(v.videoWidth, v.videoHeight); $('#cardGuide').style.cssText = `left:${b.x + g.x * b.w}px;top:${b.y + g.y * b.h}px;width:${g.w * b.w}px;height:${g.h * b.h}px;opacity:${liveTarget ? .35 : 1}`; }
   }
   const show = settings.autocrop && liveTarget;
   if (show) {
@@ -2404,14 +2682,17 @@ function liveDraw() {
   svg.classList.toggle('on', !!show);
   liveRaf = requestAnimationFrame(liveDraw);
 }
-async function openCamera(retake = null) {
+function cardHint() { $('#camHint').classList.remove('ok'); $('#camHint').textContent = camCard.sides.length ? 'Balik kartu: sisi belakang' : 'Sisi depan kartu'; }
+async function openCamera(retake = null, card = false) {
   // No camera API (old browser): use the phone's camera app, one photo at a time.
   if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { camRetake = retake; $('#camIn').click(); return; }
   camRetake = retake && retake.id ? retake : null;
+  camCard = card ? { sides: [], look: settings.filter } : null;
   camShots = 0; camNew = []; torchOn = false; camIC = null; liveTarget = liveShow = liveLast = null; liveHit = 0; updCam();
   $('#camMsg').hidden = true; $('#torchBtn').hidden = true; $('#torchPh').hidden = false; $('#zooms').hidden = true;
   $('#torchBtn').classList.remove('on');
   $('#camHint').classList.remove('ok'); $('#camHint').textContent = settings.autocrop ? 'Arahkan ke dokumen' : 'Potong otomatis mati';
+  if (camCard) cardHint();
   openLayer($('#cam'));
   requestAnimationFrame(() => { const on = document.querySelector('#modes button.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' }); });
   try {
@@ -2471,6 +2752,23 @@ function snap() {
     return;
   }
   const look = settings.filter;
+  if (camCard) { // ID card: front, then back
+    const f = $('#flash'); f.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => f.classList.remove('on')));
+    buzz(25);
+    const g = cardGuide(frame.width, frame.height);
+    camCard.look = look;
+    camCard.sides.push(still.then(c => {
+      const same = Math.abs(c.width / c.height - frame.width / frame.height) < 0.02;
+      const q = live && same ? live : [{ x: g.x, y: g.y }, { x: g.x + g.w, y: g.y }, { x: g.x + g.w, y: g.y + g.h }, { x: g.x, y: g.y + g.h }];
+      return warp(c, q.map(p => ({ x: p.x * c.width, y: p.y * c.height })));
+    }));
+    camShots++;
+    const tw = 240, th = Math.round(frame.height * tw / frame.width), first = $('#camThumb').hidden;
+    updCam();
+    flyToThumb(v, drawScaled(frame, tw, th).toDataURL('image/jpeg', 0.75), first);
+    if (camCard.sides.length >= 2) closeCamera(); else cardHint();
+    return;
+  }
   const f = $('#flash'); f.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => f.classList.remove('on')));
   buzz(25);
   camShots++; camPending++;
@@ -2496,6 +2794,15 @@ $('#camGalIn').addEventListener('change', async e => {
   e.target.value = '';
   if (!files.length) return;
   if (camRetake) { const rec = camRetake; camRetake = null; closeCamera(); return replacePhoto(rec, await blobToCanvas(files[0])); }
+  if (camCard) {
+    for (const file of files.slice(0, 2 - camCard.sides.length)) {
+      camCard.sides.push(blobToCanvas(file).then(c => warp(c, detectDocument(c))));
+      camShots++;
+    }
+    updCam();
+    if (camCard.sides.length >= 2) closeCamera(); else cardHint();
+    return;
+  }
   ensureDoc();
   for (let i = 0; i < files.length; i++) {
     busy(files.length > 1 ? `Memproses ${i + 1} dari ${files.length}…` : 'Memproses foto…');
@@ -2535,13 +2842,42 @@ async function closeCamera() {
   if (camStream) camStream.getTracks().forEach(t => t.stop());
   camStream = null; $('#camVideo').srcObject = null; liveTarget = liveShow = null;
   if (camPending) { busy('Memproses foto…'); await camQueue; busy(); }
+  const card = camCard; camCard = null;
+  if (card && card.sides.length) {
+    busy('Menyusun kartu…');
+    try {
+      const sides = await Promise.all(card.sides);
+      if (!cur) { ensureDoc(); const t = Date.now(); cur.name = `Kartu ${new Date(t).getDate()} ${MONTHS[new Date(t).getMonth()]}, ${fmtTime(t)}`; saveDocs(); }
+      const comp = composeCard(sides);
+      camNew.push((await commitPage(null, comp, fullCorners(comp), card.look, applyFilter(comp, card.look))).id);
+    } catch (e) { note(e); }
+    busy();
+  }
   const ids = camNew.slice(); camShots = 0; camNew = [];
   if (ids.length && screen !== 'doc' && cur) await openDoc(cur, false);
   else if (ids.length) renderDoc();
   if (ids.length) openReview(ids, 0, true);
   await closeLayer($('#cam'), 300);
 }
-$('#camBtn').onclick = openCamera;
+// Both sides of the card on one A4 page at their real size (300 dpi), as offices ask for.
+function composeCard(sides) {
+  const W = 2480, H = 3508, cw = 1011, ch = 638, r = 38, c = mkCanvas(W, H), x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+  sides.forEach((s, i) => {
+    if (s.height > s.width) { // turn upright cards on their side
+      const t = mkCanvas(s.height, s.width), tx = t.getContext('2d');
+      tx.translate(t.width, 0); tx.rotate(Math.PI / 2); tx.drawImage(s, 0, 0); s = t;
+    }
+    const left = (W - cw) / 2, top = 420 + i * (ch + 170);
+    x.save(); x.beginPath(); x.roundRect ? x.roundRect(left, top, cw, ch, r) : x.rect(left, top, cw, ch); x.clip();
+    x.imageSmoothingQuality = 'high'; x.drawImage(s, left, top, cw, ch); x.restore();
+    x.strokeStyle = 'rgba(0,0,0,.18)'; x.lineWidth = 2;
+    x.beginPath(); x.roundRect ? x.roundRect(left, top, cw, ch, r) : x.rect(left, top, cw, ch); x.stroke();
+  });
+  return c;
+}
+$('#cardScan').onclick = () => openCamera(null, true);
+$('#camBtn').onclick = () => openCamera();
 $('#snapBtn').onclick = snap;
 $('#camDone').onclick = closeCamera;
 
@@ -2680,7 +3016,9 @@ document.querySelectorAll('.screen').forEach(scr => {
 
 (async function init() {
   try {
-    const recs = await DB.all();
+    let recs = await DB.all();
+    const bin = new Set(trashGet());
+    if (bin.size) { recs = recs.filter(r => { if (bin.has(r.id)) { safe(DB.del(r.id)); return false; } return true; }); trashSet([]); }
     recs.forEach(r => { delete r.sel; r.thumbUrl = URL.createObjectURL(r.thumbBlob); store.set(r.id, r); });
     docs = JSON.parse(localStorage.getItem('docs') || 'null');
     if (!Array.isArray(docs)) {
