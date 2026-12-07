@@ -705,6 +705,7 @@
       <button class="gitem" data-set="filter"><span class="gi blue"><i class="ic" data-ic="auto"></i></span>Filter awal<span class="val"></span></button>
       <button class="gitem" data-set="size"><span class="gi orange"><i class="ic" data-ic="doc"></i></span>Ukuran halaman<span class="val"></span></button>
       <button class="gitem" data-set="quality"><span class="gi purple"><i class="ic" data-ic="sliders"></i></span>Kualitas PDF<span class="val"></span></button>
+      <div class="gitem" id="camSizeRow" hidden><span class="gi gray"><i class="ic" data-ic="camera"></i></span>Resolusi kamera<span class="val" id="camSizeVal"></span></div>
     </div>
     <div class="group">
       <div class="gitem"><span class="gi green"><i class="ic" data-ic="shield"></i></span><span class="gt">Privasi terjaga<small>Semua dokumen diproses dan disimpan hanya di HP ini. Tidak ada yang diunggah.</small></span></div>
@@ -754,7 +755,7 @@ function closeLayer(el, ms = 320) {
   return new Promise(r => setTimeout(() => { if (el.classList.contains('out')) { el.hidden = true; el.classList.remove('out'); } r(); }, ms));
 }
 // Bump APP_VERSION (and version.json "web") on every published change.
-const APP_VERSION = '1.7.3';
+const APP_VERSION = '1.8.0';
 const SITE = 'https://jcobwdqw.github.io/pdf-scanner/';
 const WEB_FILES = ['index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const MAX_DIM = 4096; // keeps the full detail of 12-MP phone photos
@@ -1041,9 +1042,11 @@ function applyFilter(src, f) {
   // 2) smooth away sensor noise (it breaks strokes into dots), then strengthen the strokes, so
   //    letters come out solid and clean-edged like print rather than grey and broken
   unsharp(d, w, h, 1, -1);                                   // amount −1 = plain blur
-  unsharp(d, w, h, Math.max(1, Math.round(up)), f === 'bw' ? 0.6 : 1.2);
-  // 3) tone curve [ink point, paper point, gamma]: flat white paper, deep ink, stamps keep colour
-  const [lo, hi, g] = f === 'bw' ? [0.62, 0.76, 1] : [0.5, 0.86, 1];
+  //    (a tight radius keeps strokes thin and neat instead of bold and smeared)
+  unsharp(d, w, h, 1, f === 'bw' ? 0.6 : 1.0);
+  // 3) tone curve [ink point, paper point, gamma]: flat white paper, deep ink, stamps keep colour;
+  //    gamma under 1 keeps the soft edge of each stroke, so letters look printed, not bloated
+  const [lo, hi, g] = f === 'bw' ? [0.62, 0.76, 1] : [0.45, 0.86, 0.9];
   for (let j = 0; j < n * 4; j += 4) for (let k = 0; k < 3; k++) d[j + k] = tone(d[j + k] / P, lo, hi, g);
   if (f !== 'bw') despeckle(d, w, h);
   x.putImageData(id, 0, 0);
@@ -2668,6 +2671,7 @@ const labelOf = (k, v) => (OPTS[k].find(o => o[0] === v) || OPTS[k][0])[1];
 function renderSettings() {
   document.querySelectorAll('[data-set]').forEach(b => { b.querySelector('.val').innerHTML = `${labelOf(b.dataset.set, settings[b.dataset.set])}${ic('right')}`; });
   $('#ver').textContent = `Versi ${APP_VERSION}`;
+  showCamSize();
 }
 $('#setBtn').onclick = () => { renderSettings(); openLayer($('#setSheet')); };
 $('#setSheet').addEventListener('click', async e => {
@@ -2837,11 +2841,7 @@ async function openCamera(retake = null, card = false) {
     const track = camStream.getVideoTracks()[0], caps = track.getCapabilities ? track.getCapabilities() : {};
     // Some phones (iPhone Safari) start at a low preset; ask for the sharpest the camera offers,
     // since small letters are only as clear as the pixels behind them.
-    try {
-      const st = track.getSettings ? track.getSettings() : {};
-      if (caps.width && caps.height && caps.width.max && st.width && caps.width.max * caps.height.max > st.width * st.height * 1.3)
-        await track.applyConstraints({ width: { ideal: caps.width.max }, height: { ideal: caps.height.max } });
-    } catch (e) {}
+    await sharpest(track, caps);
     if (caps.torch) { $('#torchBtn').hidden = false; $('#torchPh').hidden = true; }
     if (caps.zoom && caps.zoom.max >= 2) {
       const zs = [caps.zoom.min || 1, 2, caps.zoom.max >= 3 ? 3 : null].filter((z, i, a) => z && a.indexOf(z) === i);
@@ -2851,6 +2851,41 @@ async function openCamera(retake = null, card = false) {
     if ('ImageCapture' in window) try { camIC = new ImageCapture(track); } catch (e) {}
     liveDetect(); liveDraw();
   } catch (e) { console.warn('camera', e); $('#camMsg').hidden = false; }
+}
+// Phones differ in what they give a web page, so the sizes are tried from the sharpest down and the
+// first one that really raises the resolution is kept (and remembered, so later opens are instant).
+const CAM_SIZES = [[4032, 3024], [3840, 2160], [3264, 2448], [2592, 1944], [1920, 1440]];
+async function sharpest(track, caps) {
+  if (!track.getSettings || !track.applyConstraints) return;
+  const area = () => { const st = track.getSettings(); return (st.width || 0) * (st.height || 0); };
+  const tryOne = async c => { try { await track.applyConstraints(c); } catch (e) {} return area(); };
+  let best = area(), bestC = null;
+  const saved = (() => { try { return JSON.parse(localStorage.getItem('camRes')); } catch (e) { return null; } })();
+  if (saved && saved.a > best * 1.05 && await tryOne(saved.c) >= saved.a * 0.95) best = area(), bestC = saved.c;
+  if (!bestC && best < 8e6) {
+    const list = CAM_SIZES.slice();
+    if (caps.width && caps.width.max && caps.height && caps.height.max) list.unshift([caps.width.max, caps.height.max]);
+    for (const [w, h] of list) {
+      if (w * h <= best * 1.05) continue;
+      // both orientations: some browsers read the numbers as portrait, some as landscape
+      for (const c of [{ width: { ideal: w }, height: { ideal: h } }, { width: { ideal: h }, height: { ideal: w } }, { width: { min: w * 0.9 } }]) {
+        const a = await tryOne(c);
+        if (a > best * 1.05) { best = a; bestC = c; }
+        if (best >= w * h * 0.95) break;
+      }
+      if (best >= w * h * 0.95) break;
+    }
+    if (bestC) await tryOne(bestC); // a later failed try may have left a smaller size on
+    localStorage.setItem('camRes', JSON.stringify({ c: bestC || {}, a: best }));
+  }
+  const st = track.getSettings();
+  if (st.width && st.height) { localStorage.setItem('camSize', `${Math.max(st.width, st.height)}x${Math.min(st.width, st.height)}`); showCamSize(); }
+}
+function showCamSize() {
+  const v = localStorage.getItem('camSize'); if (!v) return;
+  const [w, h] = v.split('x').map(Number), mp = w * h / 1e6;
+  $('#camSizeVal').textContent = `${mp >= 10 ? Math.round(mp) : mp.toFixed(1).replace('.', ',')} MP`;
+  $('#camSizeRow').hidden = false;
 }
 $('#zooms').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b || !camStream) return;
