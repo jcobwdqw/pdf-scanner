@@ -98,7 +98,12 @@
   .hintempty{color:var(--muted);font-size:15px;text-align:center;margin:28px 20px;line-height:1.5}
   .grouphead{margin:22px 6px 8px;font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
   .grouphead:first-child{margin-top:4px}
-  .exportbtn{width:100%;flex:none;margin:0 0 22px}
+  .fab{position:fixed;right:16px;bottom:calc(112px + env(safe-area-inset-bottom));z-index:9;display:flex;align-items:center;gap:7px;height:48px;padding:0 20px 0 16px;border-radius:999px;color:#fff;font-size:16px;font-weight:600;background:linear-gradient(180deg,#3d9bff,#0a7aff);box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 14px 30px -8px rgba(0,122,255,.65);transition:transform .5s var(--spring),opacity .3s,filter .3s}
+  .fab .ic{width:21px;height:21px}
+  .fab:active{transform:scale(.93);transition-duration:.12s}
+  .fab:disabled{filter:grayscale(1);opacity:.55}
+  .fab.hide{opacity:0;transform:translateY(20px) scale(.85);pointer-events:none}
+  #docView .content{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
 
   .art{width:124px;height:124px;margin:0 auto;border-radius:32px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#5ab0ff 0%,#007aff 55%,#0051d4 100%);box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 20px 40px -12px rgba(0,122,255,.55),0 8px 16px -8px rgba(0,0,0,.2)}
   .art .ic{width:62px;height:62px;stroke-width:1.6}
@@ -127,20 +132,21 @@
   .more .ic svg{stroke-width:3.2}
 
   /* Pages of a document */
-  .grid{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:24px 16px}
+  .grid{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:22px 12px}
   .card{position:relative;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;cursor:pointer}
-  .thumb{position:relative;display:block;padding:10px;aspect-ratio:3/4;border-radius:16px;background:var(--thumbbg);box-shadow:var(--sh1)}
+  .thumb{position:relative;display:block;padding:3px;aspect-ratio:3/4;border-radius:12px}
   .card:active .thumb{transform:scale(.97);transition-duration:.2s}
-  .thumb img{width:100%;height:100%;object-fit:contain;display:block;border-radius:3px;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.08)) drop-shadow(0 6px 12px rgba(0,0,0,.12))}
+  .thumb img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;filter:drop-shadow(0 0 .5px rgba(0,0,0,.35)) drop-shadow(0 6px 14px rgba(0,0,0,.14))}
   .num{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);min-width:26px;height:22px;padding:0 8px;border-radius:11px;background:var(--card);color:var(--ink2);font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;display:grid;place-items:center;box-shadow:0 0 0 .5px var(--line),0 2px 6px rgba(0,0,0,.1)}
   .pick{position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:transparent;background:rgba(255,255,255,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 0 0 1.5px #fff,0 2px 6px rgba(0,0,0,.25);opacity:0;transform:scale(.4);transition:opacity .25s,transform .45s var(--bounce),background-color .2s;pointer-events:none}
   .pick .ic{width:16px;height:16px}
   .pick .ic svg{stroke-width:2.8}
   .grid.selmode .pick{opacity:1;transform:none}
   .card.sel .pick{background:var(--accent);color:#fff}
-  .card.sel .thumb{box-shadow:0 0 0 3px var(--accent),var(--sh1);transform:scale(.95)}
+  .card.sel .thumb{box-shadow:0 0 0 2.5px var(--accent);transform:scale(.95)}
   .card.lifted{z-index:20;cursor:grabbing}
-  .card.lifted .thumb{transform:scale(1.07);box-shadow:0 28px 50px -12px rgba(0,0,0,.4),0 0 0 .5px var(--line);transition-duration:.35s}
+  .card.lifted .thumb{transform:scale(1.07);transition-duration:.35s}
+  .card.lifted .thumb img{filter:drop-shadow(0 0 .5px rgba(0,0,0,.35)) drop-shadow(0 24px 30px rgba(0,0,0,.35))}
   .card.lifted .num{opacity:0}
   .card.settle{z-index:19}
 
@@ -196,26 +202,63 @@
   #loupe.left{left:14px} #loupe.right{right:14px}
   @keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
   .ebottom{padding:12px 10px calc(14px + env(safe-area-inset-bottom));background:rgba(28,28,30,.86);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);border-radius:24px 24px 0 0;box-shadow:0 -.5px 0 rgba(255,255,255,.08)}
-  .fstrip{display:flex;gap:12px;overflow-x:auto;padding:4px 6px 14px;scrollbar-width:none;scroll-snap-type:x proximity}
+  .fstrip{display:flex;gap:6px;overflow-x:auto;padding:4px 6px 12px;justify-content:safe center;scrollbar-width:none;scroll-snap-type:x proximity}
   .fstrip::-webkit-scrollbar{display:none}
   #editor[data-step=filter] .fstrip{animation:rise .55s var(--spring) both}
   #editor[data-step=crop] .hint,#editor[data-step=crop] .tools{animation:rise .55s var(--spring) both}
-  .fopt{flex:none;display:flex;flex-direction:column;align-items:center;gap:7px;width:74px;white-space:nowrap;color:#98989f;font-size:12px;line-height:1.2;text-align:center;scroll-snap-align:center;transition:color .25s}
-  .fopt .pv{display:block;position:relative;width:70px;height:92px;border-radius:12px;overflow:hidden;background:#2c2c2e;box-shadow:0 0 0 0 #0a84ff,0 4px 12px rgba(0,0,0,.4)}
+  .fopt{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;width:58px;white-space:nowrap;color:#98989f;font-size:11px;line-height:1.2;text-align:center;scroll-snap-align:center;transition:color .25s}
+  .fopt .pv{display:block;position:relative;width:48px;height:62px;border-radius:9px;overflow:hidden;background:#2c2c2e;box-shadow:0 0 0 0 #0a84ff,0 4px 12px rgba(0,0,0,.4)}
   .fopt:active .pv{transform:scale(.93);transition-duration:.12s}
   .fopt canvas{width:100%;height:100%;display:block}
   .fopt.on{color:#fff;font-weight:600}
-  .fopt.on .pv{box-shadow:0 0 0 2.5px #0a84ff,0 8px 20px -4px rgba(10,132,255,.5);transform:translateY(-3px)}
-  .fopt .chk{position:absolute;right:5px;top:5px;width:20px;height:20px;border-radius:50%;background:#0a84ff;color:#fff;display:grid;place-items:center;opacity:0;transform:scale(.4);transition:opacity .2s,transform .45s var(--bounce)}
+  .fopt.on .pv{box-shadow:0 0 0 2px #0a84ff,0 6px 16px -4px rgba(10,132,255,.5);transform:translateY(-2px)}
+  .fopt .chk{position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#0a84ff;color:#fff;display:grid;place-items:center;opacity:0;transform:scale(.4);transition:opacity .2s,transform .45s var(--bounce)}
   .fopt.on .chk{opacity:1;transform:none}
-  .fopt .chk .ic{width:13px;height:13px}
+  .fopt .chk .ic{width:11px;height:11px}
   .fopt .chk .ic svg{stroke-width:3}
-  .tools{display:flex;gap:4px;justify-content:center}
-  .tool{display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 8px;border-radius:14px;font-size:12px;color:#e5e5ea;min-width:84px}
-  .tool .ic{width:46px;height:46px;padding:12px;border-radius:50%;background:rgba(255,255,255,.1)}
+  .tools{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:0 4px;justify-content:safe center}
+  .tools::-webkit-scrollbar{display:none}
+  .tool{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;padding:2px 4px;border-radius:12px;font-size:11px;color:#e5e5ea;min-width:62px;white-space:nowrap}
+  .tool .ic{width:36px;height:36px;padding:9px;border-radius:50%;background:rgba(255,255,255,.1)}
+  .tool:active .ic{background:rgba(255,255,255,.22)}
   .hint{font-size:13px;color:#98989f;text-align:center;margin:0 0 12px}
   #editor[data-step=filter] #crop,#editor[data-step=filter] #resetBtn,#editor[data-step=filter] #autoBtn,#editor[data-step=filter] .hint{display:none}
-  #editor[data-step=crop] #filters,#editor[data-step=crop] #cropBtn,#editor[data-step=crop] #delPgBtn,#editor[data-step=crop] .pgbtn{display:none}
+  #editor[data-step=crop] #filters,#editor[data-step=crop] .ftool,#editor[data-step=crop] .pgbtn{display:none}
+  #editor:not([data-step=sign]) #sigLayer,#editor:not([data-step=sign]) .stool,#editor[data-step=sign] .tools>:not(.stool),#editor[data-step=sign] #filters,#editor[data-step=sign] .pgbtn{display:none}
+  #editor[data-step=sign] .hint{display:block}
+  #editor[data-step=sign] #crop{display:none}
+  #sigLayer{position:absolute;z-index:2}
+  #sigBox{position:absolute;touch-action:none;cursor:move;outline:1.5px dashed #0a84ff;outline-offset:4px;border-radius:4px}
+  #sigBox img{display:block;width:100%;height:100%;pointer-events:none}
+  #sigBox .sz,#sigBox .rm{position:absolute;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#0a84ff;color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.4);touch-action:none}
+  #sigBox .sz{right:-19px;bottom:-19px;cursor:nwse-resize}
+  #sigBox .rm{left:-19px;top:-19px;background:#3a3a3c}
+  #sigBox .ic{width:15px;height:15px;stroke-width:2.6}
+  .inks{display:flex;gap:12px;align-items:center;padding:0 10px}
+  .ink{width:28px;height:28px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.25);transition:transform .4s var(--bounce),box-shadow .2s}
+  .ink.on{box-shadow:0 0 0 2px #1c1c1e,0 0 0 4px #fff;transform:scale(1.08)}
+  /* signature pad */
+  .padwrap{position:relative;height:210px;border-radius:18px;background:#fff;box-shadow:0 0 0 .5px var(--line) inset;overflow:hidden;touch-action:none}
+  .padwrap canvas{position:absolute;inset:0;width:100%;height:100%}
+  .padline{position:absolute;left:22px;right:22px;bottom:52px;border-top:1.5px dashed #c7c7cc;pointer-events:none}
+  .padhint{position:absolute;left:0;right:0;bottom:22px;text-align:center;color:#aeaeb2;font-size:13px;pointer-events:none;transition:opacity .25s}
+  .padbtns{display:flex;gap:10px;margin-top:14px}
+  .padbtns .btn{flex:1}
+  /* text result */
+  #ocrText{width:100%;min-height:42vh;max-height:56vh;resize:none;border:0;border-radius:16px;padding:14px;font:15px/1.55 -apple-system,system-ui,sans-serif;background:var(--fill);color:var(--ink)}
+  .ocrbar{display:flex;gap:10px;margin-top:12px}
+  .ocrbar .btn{flex:1}
+  /* "sent" confirmation */
+  #sent{position:fixed;inset:0;z-index:95;display:grid;place-items:center;pointer-events:none}
+  .sentbox{width:170px;padding:26px 10px 20px;border-radius:30px;display:flex;flex-direction:column;align-items:center;gap:12px;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(30px);backdrop-filter:saturate(180%) blur(30px);box-shadow:0 0 0 .5px var(--line),0 30px 60px -10px rgba(0,0,0,.35);color:var(--ink);font-size:17px;font-weight:600;animation:sentIn .6s var(--bounce) both}
+  #sent.out .sentbox{animation:sentOut .35s cubic-bezier(.4,0,1,1) both}
+  .sentbox svg{width:76px;height:76px;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .sentbox circle{stroke:#34c759;stroke-width:3.5;stroke-dasharray:151;stroke-dashoffset:151;animation:draw .55s .15s ease-out forwards}
+  .sentbox path{stroke:#34c759;stroke-width:4.5;stroke-dasharray:40;stroke-dashoffset:40;animation:draw .35s .55s ease-out forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  @keyframes sentIn{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+  @keyframes sentOut{to{opacity:0;transform:scale(.9)}}
+  #camVideo{transition:filter .35s}
   .textbtn{height:40px;padding:0 14px;border-radius:999px;color:#fff;font-size:16px;font-weight:500;background:rgba(255,255,255,.12)}
   .textbtn:active{opacity:.6}
   .pgbtn{position:absolute;top:50%;z-index:3;width:40px;height:40px;margin-top:-20px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(28,28,30,.6);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 4px 14px rgba(0,0,0,.4);transition:opacity .25s,transform .45s var(--bounce)}
@@ -437,18 +480,18 @@
       <button id="selAllBtn" class="navlink" hidden></button>
     </span>
     <h1 id="docNavTitle"></h1>
-    <span class="nr"><button id="navExport" class="navicon off" aria-label="Ekspor PDF"><i class="ic" data-ic="export"></i></button><button id="selBtn" class="navlink strong">Pilih</button></span>
+    <span class="nr"><button id="selBtn" class="navlink strong">Pilih</button></span>
   </header>
   <div class="content">
     <button class="bigtitle titlebtn" id="docTitleBtn" aria-label="Ganti nama dokumen"><h2 id="docTitle"></h2><i class="ic" data-ic="edit"></i></button>
     <p class="sub" id="docSub"></p>
-    <button id="exportBtn" class="btn primary exportbtn"><i class="ic" data-ic="export"></i><span id="exportLbl">Ekspor PDF</span></button>
     <div id="docEmpty" class="empty small" hidden>
       <div class="art"><i class="ic" data-ic="camera"></i></div>
       <h3>Belum ada halaman</h3>
       <p>Ketuk tombol kamera atau Galeri untuk menambah halaman.</p>
     </div>
     <div id="grid" class="grid"></div>
+    <button id="exportBtn" class="fab hide"><i class="ic" data-ic="export"></i><span id="exportLbl">Ekspor PDF</span></button>
   </div>
 </section>
 
@@ -518,6 +561,7 @@
       <div class="handle"></div><div class="handle"></div><div class="handle"></div><div class="handle"></div>
     </div>
     <canvas id="loupe" width="240" height="240" hidden></canvas>
+    <div id="sigLayer"><div id="sigBox"><img alt=""><button class="rm" aria-label="Buang"><i class="ic" data-ic="close"></i></button><span class="sz"><i class="ic" data-ic="resize"></i></span></div></div>
     <button id="prevPg" class="pgbtn l" aria-label="Halaman sebelumnya"><i class="ic" data-ic="back"></i></button>
     <button id="nextPg" class="pgbtn r" aria-label="Halaman berikutnya"><i class="ic" data-ic="right"></i></button>
   </div>
@@ -525,11 +569,17 @@
     <p class="hint">Geser titik ke sudut dokumen</p>
     <div id="filters" class="fstrip"></div>
     <div class="tools">
-      <button id="cropBtn" class="tool"><i class="ic" data-ic="crop"></i>Potong</button>
+      <button id="cropBtn" class="tool ftool"><i class="ic" data-ic="crop"></i>Potong</button>
       <button id="rotBtn" class="tool"><i class="ic" data-ic="rotate"></i>Putar</button>
+      <button id="retakeBtn" class="tool ftool"><i class="ic" data-ic="camera"></i>Ambil ulang</button>
+      <button id="signBtn" class="tool ftool"><i class="ic" data-ic="sign"></i>Tanda tangan</button>
+      <button id="ocrBtn" class="tool ftool"><i class="ic" data-ic="text"></i>Teks</button>
+      <button id="origBtn" class="tool ftool"><i class="ic" data-ic="undo"></i>Kembalikan</button>
+      <button id="delPgBtn" class="tool ftool danger"><i class="ic" data-ic="delete"></i>Hapus</button>
       <button id="autoBtn" class="tool"><i class="ic" data-ic="auto"></i>Otomatis</button>
       <button id="resetBtn" class="tool"><i class="ic" data-ic="fullscreen"></i>Seluruh foto</button>
-      <button id="delPgBtn" class="tool danger"><i class="ic" data-ic="delete"></i>Hapus</button>
+      <div class="inks stool"><button class="ink on" data-ink="#1c1c1e" style="background:#1c1c1e" aria-label="Hitam"></button><button class="ink" data-ink="#1846c4" style="background:#1846c4" aria-label="Biru"></button></div>
+      <button id="sigNewBtn" class="tool stool"><i class="ic" data-ic="edit"></i>Tanda tangan baru</button>
     </div>
   </div>
 </section>
@@ -563,6 +613,30 @@
     </div>
   </div>
 </div>
+
+<div id="padSheet" class="overlay" hidden>
+  <div class="panel" role="dialog" aria-labelledby="padTitle">
+    <div class="phead">
+      <h3 id="padTitle">Tanda tangan</h3>
+      <button class="pclose" data-close aria-label="Tutup"><i class="ic" data-ic="close"></i></button>
+    </div>
+    <div class="padwrap"><canvas id="pad"></canvas><div class="padline"></div><p class="padhint" id="padHint">Tanda tangan di sini</p></div>
+    <div class="padbtns"><button id="padClear" class="btn ghost">Ulangi</button><button id="padSave" class="btn primary" disabled>Pakai</button></div>
+  </div>
+</div>
+
+<div id="ocrSheet" class="overlay" hidden>
+  <div class="panel" role="dialog" aria-labelledby="ocrTitle">
+    <div class="phead">
+      <h3 id="ocrTitle">Teks</h3>
+      <button class="pclose" data-close aria-label="Tutup"><i class="ic" data-ic="close"></i></button>
+    </div>
+    <textarea id="ocrText" spellcheck="false"></textarea>
+    <div class="ocrbar"><button id="ocrCopy" class="btn primary"><i class="ic" data-ic="copy"></i>Salin</button><button id="ocrShare" class="btn ghost"><i class="ic" data-ic="share"></i>Bagikan</button></div>
+  </div>
+</div>
+
+<div id="sent" hidden><div class="sentbox"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15.5 27l7 7 14-15"/></svg><span id="sentMsg">Terkirim</span></div></div>
 
 <div id="setSheet" class="overlay" hidden>
   <div class="panel" role="dialog" aria-labelledby="setTitle">
@@ -624,7 +698,7 @@ function closeLayer(el, ms = 320) {
   return new Promise(r => setTimeout(() => { if (el.classList.contains('out')) { el.hidden = true; el.classList.remove('out'); } r(); }, ms));
 }
 // Bump APP_VERSION (and version.json "web") on every published change.
-const APP_VERSION = '1.4.0';
+const APP_VERSION = '1.5.0';
 const SITE = 'https://jcobwdqw.github.io/pdf-scanner/';
 const WEB_FILES = ['index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const MAX_DIM = 4096; // keeps the full detail of 12-MP phone photos
@@ -657,6 +731,11 @@ const ICONS = {
   info:'M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0zM12 11v5.5M12 7.8h.01',
   shield:'M12 3.5 19 6v5.5c0 4.3-2.9 7.9-7 9-4.1-1.1-7-4.7-7-9V6zM9 12l2 2 4-4',
   search:'M16.5 10.5a6 6 0 1 1-12 0 6 6 0 0 1 12 0zM15 15l5 5',
+  sign:'M3.5 17.5c2-3 3.5-7.5 5.5-7.5 2.5 0-1 8 1.5 8 1.6 0 2.4-3 3.8-3 1.2 0 1 2 2.4 2 .9 0 1.6-.6 2.3-1.2M3.5 21h17',
+  text:'M5 6.5V5h14v1.5M12 5v14M9 19h6',
+  undo:'M9 14.5 4 9.5l5-5M4 9.5h10.5a5.5 5.5 0 0 1 0 11H11',
+  copy:'M8.5 8.5V5.5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-3M5.5 8.5h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z',
+  resize:'M9 20H4v-5M20 9V4h-5M4 20 20 4',
   home:'M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15V15h-6v5.5H5.5A1.5 1.5 0 0 1 4 19z',
   clock:'M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0zM12 7.5V12l3 2',
   crop:'M7 3v13.5A.5.5 0 0 0 7.5 17H21M3 7h13.5a.5.5 0 0 1 .5.5V21',
@@ -1352,10 +1431,9 @@ function updDocUI() {
   $('#selAllBtn').textContent = n && n === pages.length ? 'Batal pilih' : 'Pilih semua';
   $('#selCount').textContent = n ? `${n} dipilih` : 'Pilih halaman';
   $('#delSelBtn').disabled = !n;
-  const canExport = selMode ? n > 0 : pages.length > 0;
-  $('#exportBtn').disabled = $('#navExport').disabled = !canExport;
-  $('#exportBtn').hidden = !pages.length;
-  $('#exportLbl').textContent = selMode ? (n ? `Ekspor ${n} halaman` : 'Pilih halaman untuk diekspor') : 'Ekspor PDF';
+  $('#exportBtn').disabled = selMode ? !n : !pages.length;
+  $('#exportBtn').classList.toggle('hide', !pages.length);
+  $('#exportLbl').textContent = selMode && n ? `Ekspor ${n} halaman` : 'Ekspor PDF';
   $('#grid').classList.toggle('selmode', selMode);
   setBar();
 }
@@ -1520,9 +1598,8 @@ function drop(cancelled) {
 })();
 
 /* ----- adding pages ----- */
-async function addAutoPage(src, corners) {
+async function addAutoPage(src, corners, f = settings.filter) {
   corners = corners || (settings.autocrop ? detectDocument(src) : fullCorners(src));
-  const f = settings.filter;
   return commitPage(null, src, corners, f, applyFilter(warp(src, corners), f));
 }
 async function commitPage(rec, src, corners, filter, out) {
@@ -1532,6 +1609,7 @@ async function commitPage(rec, src, corners, filter, out) {
   rec.outBlob = await toBlob(out, 0.95);
   rec.outW = out.width; rec.outH = out.height;
   rec.corners = corners; rec.filter = filter;
+  if (isNew) rec.orig = { corners: corners.map(p => ({ ...p })), filter };
   const tw = 360, th = Math.max(1, Math.round(out.height * tw / out.width));
   rec.thumbBlob = await toBlob(drawScaled(out, tw, th), 0.8);
   if (rec.thumbUrl) URL.revokeObjectURL(rec.thumbUrl);
@@ -1575,7 +1653,7 @@ async function loadPage(dir) {
   busy('Membuka…');
   try {
     const [src, out] = await Promise.all([blobToCanvas(rec.srcBlob), blobToCanvas(rec.outBlob, 1e9)]); // full size: preview = PDF
-    draft = { rec, src, corners: rec.corners.map(p => ({ ...p })), filter: rec.filter, warped: null, out, dirty: false, step: 'filter' };
+    draft = { rec, src, corners: rec.corners.map(p => ({ ...p })), filter: rec.filter, sigs: (rec.sigs || []).map(g => ({ ...g })), warped: null, out, dirty: false, step: 'filter' };
     drawFilterPreviews();
     setStep('filter', dir);
   } catch (e) { note(e); }
@@ -1584,7 +1662,13 @@ async function loadPage(dir) {
 async function savePage() {
   if (!draft || !draft.dirty) return;
   busy('Menyimpan…');
-  try { await commitPage(draft.rec, draft.src, draft.corners, draft.filter, draft.out); draft.dirty = false; }
+  try {
+    const r = draft.rec;
+    if (draft.srcChanged && !r.origBlob) r.origBlob = r.srcBlob; // keep the photo as taken for "Kembalikan"
+    if (draft.restored) delete r.origBlob;
+    r.sigs = draft.sigs;
+    await commitPage(r, draft.src, draft.corners, draft.filter, draft.out); draft.dirty = false;
+  }
   catch (e) { note('Gagal menyimpan: ' + e.message); }
   busy();
 }
@@ -1613,12 +1697,14 @@ function setStep(step, dir = 0) {
   draft.step = step;
   $('#editor').dataset.step = step;
   const crop = step === 'crop', n = review ? review.ids.length : 1, i = review ? review.i : 0;
-  $('#edTitle').textContent = crop ? 'Potong' : n > 1 ? `${i + 1} dari ${n}` : 'Edit';
-  $('#nextBtn').innerHTML = crop ? `${ic('check')}Terapkan` : `${ic('check')}Selesai`;
+  const sign = step === 'sign';
+  $('#edTitle').textContent = crop ? 'Potong' : sign ? 'Tanda tangan' : n > 1 ? `${i + 1} dari ${n}` : 'Edit';
+  $('#nextBtn').innerHTML = crop || sign ? `${ic('check')}Terapkan` : `${ic('check')}Selesai`;
+  $('.hint').textContent = sign ? 'Geser dan atur ukuran tanda tangan' : 'Geser titik ke sudut dokumen';
   $('#nextBtn').classList.add('save');
-  $('#backBtn').classList.toggle('hide', !crop);
-  $('#prevPg').disabled = crop || i === 0;
-  $('#nextPg').disabled = crop || i >= n - 1;
+  $('#backBtn').classList.toggle('hide', !crop && !sign);
+  $('#prevPg').disabled = crop || sign || i === 0;
+  $('#nextPg').disabled = crop || sign || i >= n - 1;
   document.querySelectorAll('.fopt').forEach(c => c.classList.toggle('on', c.dataset.f === draft.filter));
   layout();
   const v = $('#view'), cls = dir > 0 ? 'slideL' : dir < 0 ? 'slideR' : 'swap';
@@ -1629,6 +1715,7 @@ async function refreshPreview(rewarp) {
   await nextFrame();
   if (rewarp || !draft.warped) { draft.warped = warp(draft.src, draft.corners); drawFilterPreviews(); }
   draft.out = applyFilter(draft.warped, draft.filter);
+  await drawSigs(draft.out, draft.sigs);
   busy();
 }
 // Small preview of the page with every effect, so users see it before tapping.
@@ -1659,8 +1746,10 @@ function layout() {
   cv.style.cssText = `left:${L}px;top:${T}px;width:${w}px;height:${h}px`;
   const x = cv.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, cv.width, cv.height);
   $('#crop').style.cssText = `left:${L}px;top:${T}px;width:${w}px;height:${h}px`;
-  draft.view = { s, w, h };
+  draft.view = { s, w, h, L, T };
+  $('#sigLayer').style.cssText = `left:${L}px;top:${T}px;width:${w}px;height:${h}px`;
   if (draft.step === 'crop') drawCrop();
+  if (draft.step === 'sign') placeSig();
 }
 function drawCrop() {
   const { s, w, h } = draft.view, pts = draft.corners.map(p => [p.x * s, p.y * s]);
@@ -1714,7 +1803,8 @@ async function rotate() {
   x.translate(c.width, 0); x.rotate(Math.PI / 2); x.drawImage(src, 0, 0);
   const r = p => ({ x: H - p.y, y: p.x }), [tl, tr, br, bl] = draft.corners;
   draft.corners = [r(bl), r(tl), r(tr), r(br)];
-  draft.src = c;
+  draft.src = c; draft.srcChanged = true; draft.restored = false;
+  draft.sigs = draft.sigs.map(g => ({ ...g, x: 1 - g.y - g.h, y: g.x, w: g.h, h: g.w, rot: ((g.rot || 0) + 90) % 360 }));
   draft.dirty = true;
   if (draft.step === 'filter') await refreshPreview(true);
   layout();
@@ -1740,6 +1830,7 @@ $('#autoBtn').onclick = () => {
 $('#cropBtn').onclick = () => { if (!draft) return; draft.backup = { corners: draft.corners.map(p => ({ ...p })), src: draft.src, dirty: draft.dirty }; setStep('crop'); };
 // "Batal" in the crop step: forget the moved corners
 $('#backBtn').onclick = () => {
+  if (draft && draft.step === 'sign') { sigDraft = null; return setStep('filter'); }
   if (!draft || draft.step !== 'crop') return;
   Object.assign(draft, draft.backup); setStep('filter');
 };
@@ -1750,6 +1841,7 @@ $('#nextBtn').onclick = async () => {
     if (changed || !draft.warped) { draft.dirty = draft.dirty || changed; await refreshPreview(true); }
     return setStep('filter');
   }
+  if (draft.step === 'sign') return applySig();
   finishReview();
 };
 $('#prevPg').onclick = () => movePage(-1);
@@ -1764,11 +1856,219 @@ $('#delPgBtn').onclick = async () => {
   review.i = Math.min(review.i, review.ids.length - 1);
   loadPage(0);
 };
+// "Kembalikan": back to the photo exactly as it was taken (first crop, no rotation, no signature).
+$('#origBtn').onclick = async () => {
+  if (!draft) return;
+  const r = draft.rec, o = r.orig;
+  busy('Mengembalikan…');
+  try {
+    if (r.origBlob) { draft.src = await blobToCanvas(r.origBlob); draft.srcChanged = false; draft.restored = true; }
+    else if (draft.srcChanged) { draft.src = await blobToCanvas(r.srcBlob); draft.srcChanged = false; }
+    draft.corners = o ? o.corners.map(p => ({ ...p })) : detectDocument(draft.src);
+    draft.filter = o ? o.filter : 'original';
+    draft.sigs = []; draft.dirty = true; draft.warped = null;
+    busy();
+    await refreshPreview(true);
+    setStep('filter');
+    toast('Dikembalikan ke foto asli');
+  } catch (e) { busy(); note(e); }
+};
+// "Ambil ulang": the camera opens for this one page and replaces its photo.
+$('#retakeBtn').onclick = () => { if (draft) openCamera(draft.rec); };
+async function replacePhoto(rec, c, corners) {
+  busy('Memproses foto…'); await nextFrame();
+  try {
+    corners = corners || (settings.autocrop ? detectDocument(c) : fullCorners(c));
+    const f = draft && draft.rec === rec ? draft.filter : rec.filter;
+    delete rec.origBlob; rec.sigs = [];
+    await commitPage(rec, c, corners, f, applyFilter(warp(c, corners), f));
+    rec.orig = { corners: corners.map(p => ({ ...p })), filter: f };
+    safe(DB.put(rec));
+    renderDoc();
+  } catch (e) { note(e); }
+  busy();
+  if (review) { const i = review.ids.indexOf(rec.id); if (i >= 0) { review.i = i; await loadPage(0); } }
+}
+
+/* ----- signature: draw once, reuse on any page ----- */
+const sigImgs = new Map();
+const sigImg = url => { if (!sigImgs.has(url)) sigImgs.set(url, new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = url; })); return sigImgs.get(url); };
+function inked(im, color) { // the stroke shape in the chosen ink colour
+  const c = mkCanvas(im.naturalWidth, im.naturalHeight), x = c.getContext('2d');
+  x.drawImage(im, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0, 0, c.width, c.height);
+  return c;
+}
+async function drawSigs(out, sigs) {
+  if (!sigs || !sigs.length) return;
+  const x = out.getContext('2d'), W = out.width, H = out.height;
+  for (const g of sigs) {
+    const im = inked(await sigImg(g.url), g.ink || '#1c1c1e'), rot = (g.rot || 0) * Math.PI / 180;
+    const bw = g.w * W, bh = g.h * H, side = (g.rot || 0) % 180;
+    x.save(); x.translate(g.x * W + bw / 2, g.y * H + bh / 2); x.rotate(rot);
+    const dw = side ? bh : bw, dh = side ? bw : bh;
+    x.drawImage(im, -dw / 2, -dh / 2, dw, dh);
+    x.restore();
+  }
+}
+let sigDraft = null; // { url, ink, x, y, w, h } as fractions of the page
+async function startSign(fresh) {
+  if (!draft) return;
+  const url = !fresh && localStorage.getItem('signature');
+  if (!url) return openPad();
+  const im = await sigImg(url), ar = im.naturalHeight / im.naturalWidth;
+  const W = draft.out.width, H = draft.out.height, w = 0.38, h = w * W * ar / H;
+  sigDraft = { url, ink: localStorage.getItem('sigInk') || '#1c1c1e', x: 0.56, y: Math.max(0.02, 0.86 - h), w, h };
+  $('#sigBox img').src = url;
+  document.querySelectorAll('.ink').forEach(b => b.classList.toggle('on', b.dataset.ink === sigDraft.ink));
+  setStep('sign');
+}
+function placeSig() {
+  if (!sigDraft) return;
+  const { w, h } = draft.view, b = $('#sigBox');
+  b.style.cssText = `left:${sigDraft.x * w}px;top:${sigDraft.y * h}px;width:${sigDraft.w * w}px;height:${sigDraft.h * h}px`;
+  b.querySelector('img').style.filter = sigDraft.ink === '#1846c4' ? 'invert(17%) sepia(90%) saturate(3500%) hue-rotate(222deg) brightness(.9)' : '';
+}
+async function applySig() {
+  if (!sigDraft) return setStep('filter');
+  draft.sigs.push(sigDraft); sigDraft = null; draft.dirty = true;
+  await refreshPreview(false);
+  setStep('filter');
+  buzz(10);
+}
+$('#signBtn').onclick = () => startSign(false);
+$('#sigNewBtn').onclick = () => openPad();
+$('#sigBox .rm').onclick = () => { sigDraft = null; setStep('filter'); };
+document.querySelectorAll('.ink').forEach(b => b.onclick = () => {
+  if (!sigDraft) return;
+  sigDraft.ink = b.dataset.ink; localStorage.setItem('sigInk', b.dataset.ink);
+  document.querySelectorAll('.ink').forEach(x => x.classList.toggle('on', x === b)); placeSig(); buzz(5);
+});
+// drag to move, corner knob to resize (keeps the shape)
+(() => {
+  const box = $('#sigBox');
+  box.addEventListener('pointerdown', e => {
+    if (!sigDraft || e.target.closest('.rm')) return;
+    e.preventDefault(); box.setPointerCapture(e.pointerId);
+    const resize = !!e.target.closest('.sz'), { w, h } = draft.view, s0 = { ...sigDraft }, x0 = e.clientX, y0 = e.clientY;
+    const move = ev => {
+      const dx = (ev.clientX - x0) / w, dy = (ev.clientY - y0) / h;
+      if (resize) {
+        const nw = clamp(s0.w + dx, 0.08, 1 - s0.x);
+        sigDraft.w = nw; sigDraft.h = s0.h * nw / s0.w;
+      } else {
+        sigDraft.x = clamp(s0.x + dx, 0, 1 - s0.w);
+        sigDraft.y = clamp(s0.y + dy, 0, 1 - s0.h);
+      }
+      placeSig();
+    };
+    const up = () => { box.removeEventListener('pointermove', move); box.removeEventListener('pointerup', up); box.removeEventListener('pointercancel', up); };
+    box.addEventListener('pointermove', move); box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+  });
+})();
+// the drawing pad
+let padInk = false;
+function openPad() {
+  openLayer($('#padSheet'));
+  requestAnimationFrame(() => {
+    const cv = $('#pad'), r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 3);
+    cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
+    padInk = false; $('#padSave').disabled = true; $('#padHint').style.opacity = 1;
+  });
+}
+(() => {
+  const cv = $('#pad');
+  let pts = null;
+  cv.addEventListener('pointerdown', e => {
+    e.preventDefault(); cv.setPointerCapture(e.pointerId);
+    const r = cv.getBoundingClientRect(), k = cv.width / r.width;
+    pts = [[(e.clientX - r.left) * k, (e.clientY - r.top) * k]];
+    const x = cv.getContext('2d'); x.fillStyle = '#000';
+    x.beginPath(); x.arc(pts[0][0], pts[0][1], 2.2 * k, 0, 7); x.fill();
+    if (!padInk) { padInk = true; $('#padSave').disabled = false; $('#padHint').style.opacity = 0; }
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!pts) return;
+    const r = cv.getBoundingClientRect(), k = cv.width / r.width, x = cv.getContext('2d');
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    for (const ev of evs) {
+      const p = [(ev.clientX - r.left) * k, (ev.clientY - r.top) * k], a = pts[pts.length - 1];
+      const d = Math.hypot(p[0] - a[0], p[1] - a[1]);
+      // a little thinner when the pen moves fast, like real ink
+      x.lineWidth = clamp(4.6 - d / (5 * k), 2.6, 4.6) * k; x.lineCap = x.lineJoin = 'round'; x.strokeStyle = '#000';
+      const m = [(a[0] + p[0]) / 2, (a[1] + p[1]) / 2], prev = pts.length > 1 ? pts[pts.length - 2] : a, m0 = [(prev[0] + a[0]) / 2, (prev[1] + a[1]) / 2];
+      x.beginPath(); x.moveTo(m0[0], m0[1]); x.quadraticCurveTo(a[0], a[1], m[0], m[1]); x.stroke();
+      pts.push(p);
+    }
+  });
+  const end = () => { pts = null; };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+})();
+$('#padClear').onclick = () => { const cv = $('#pad'); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); padInk = false; $('#padSave').disabled = true; $('#padHint').style.opacity = 1; };
+$('#padSave').onclick = async () => {
+  const cv = $('#pad'), d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+  let x0 = cv.width, y0 = cv.height, x1 = -1, y1 = -1;
+  for (let y = 0; y < cv.height; y++) for (let x = 0; x < cv.width; x++) if (d[(y * cv.width + x) * 4 + 3] > 10) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) return;
+  const pad = 6, w = x1 - x0 + 1 + pad * 2, h = y1 - y0 + 1 + pad * 2, c = mkCanvas(w, h);
+  c.getContext('2d').drawImage(cv, x0 - pad, y0 - pad, w, h, 0, 0, w, h);
+  const url = c.toDataURL('image/png');
+  try { localStorage.setItem('signature', url); } catch (e) {}
+  await closeLayer($('#padSheet'));
+  startSign(false);
+};
+$('#padSheet [data-close]').onclick = () => closeLayer($('#padSheet'));
+
+/* ----- text extraction (OCR), runs on the phone; the reader is downloaded the first time ----- */
+let ocrWorker = null;
+function loadScript(src) {
+  return new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = () => rej(new Error('offline')); document.head.appendChild(sc); });
+}
+async function readText(canvas) {
+  if (!window.Tesseract) await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+  if (!ocrWorker) ocrWorker = Tesseract.createWorker('ind+eng', 1, {
+    logger: m => { if (m.status === 'recognizing text') busy(`Membaca teks… ${Math.round(m.progress * 100)}%`); else if (/load|init/.test(m.status)) busy('Menyiapkan pembaca teks…'); }
+  });
+  const w = await ocrWorker;
+  const { data } = await w.recognize(canvas);
+  return data.text.replace(/\n{3,}/g, '\n\n').trim();
+}
+$('#ocrBtn').onclick = async () => {
+  if (!draft) return;
+  busy('Menyiapkan pembaca teks…');
+  try {
+    const src = draft.warped || warp(draft.src, draft.corners);
+    const k = Math.min(1, 2400 / Math.max(src.width, src.height));
+    const text = await readText(applyFilter(k < 1 ? drawScaled(src, Math.round(src.width * k), Math.round(src.height * k)) : src, 'gray'));
+    busy();
+    if (!text) return toast('Tidak ada teks yang terbaca');
+    $('#ocrText').value = text;
+    openLayer($('#ocrSheet'));
+  } catch (e) {
+    busy(); ocrWorker = null;
+    note(e.message === 'offline' ? 'Ekstrak teks butuh internet saat pertama kali dipakai.' : e);
+  }
+};
+$('#ocrCopy').onclick = async () => {
+  const t = $('#ocrText').value;
+  try { await navigator.clipboard.writeText(t); } catch (e) { $('#ocrText').select(); document.execCommand('copy'); }
+  toast('Teks disalin'); buzz(10);
+};
+$('#ocrShare').onclick = async () => {
+  const t = $('#ocrText').value;
+  try {
+    if (NATIVE) await Capacitor.Plugins.Share.share({ text: t });
+    else if (navigator.share) await navigator.share({ text: t });
+    else { await navigator.clipboard.writeText(t); toast('Teks disalin'); }
+  } catch (e) {}
+};
+$('#ocrSheet [data-close]').onclick = () => closeLayer($('#ocrSheet'));
+['#padSheet', '#ocrSheet'].forEach(id => $(id).addEventListener('click', e => { if (e.target.id === id.slice(1)) closeLayer($(id)); }));
+
 // swipe left/right on the page to move between pages
 (() => {
   let sx = null, sy = 0;
   const st = $('#stage');
-  st.addEventListener('pointerdown', e => { if (draft && draft.step === 'filter' && !e.target.closest('.pgbtn')) { sx = e.clientX; sy = e.clientY; } });
+  st.addEventListener('pointerdown', e => { if (draft && draft.step === 'filter' && !e.target.closest('.pgbtn,#sigLayer')) { sx = e.clientX; sy = e.clientY; } });
   st.addEventListener('pointerup', e => {
     if (sx === null) return;
     const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
@@ -1881,14 +2181,16 @@ async function nativeShare(pdf) {
     const uri = await nativeWrite(pdf, 'CACHE');
     busy();
     // Only the file — a title/text would be sent along as a chat caption (e.g. WhatsApp).
+    // Resolves only after an app was picked; closing the share sheet rejects with "Share canceled".
     await Capacitor.Plugins.Share.share({ files: [uri], dialogTitle: 'Bagikan PDF' });
+    celebrate('Terkirim');
   } catch (e) { busy(); if (!/cancel/i.test(e.message || '')) note('Gagal membagikan: ' + e.message); }
 }
 async function nativeSave(pdf) {
   busy('Menyimpan…');
   try {
     await nativeWrite(pdf, 'DOCUMENTS');
-    busy(); toast('Tersimpan di folder Documents/PDF Scanner');
+    busy(); celebrate('Tersimpan'); setTimeout(() => toast('Di folder Documents/PDF Scanner'), 1700);
   } catch (e) {
     busy(); console.warn(e);
     toast('Pilih lokasi penyimpanan…');
@@ -1901,6 +2203,16 @@ function download(blob, name) {
   a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
+// Green check, shown only once the system says the file really went to an app or was saved.
+function celebrate(msg) {
+  const el = $('#sent');
+  $('#sentMsg').textContent = msg;
+  el.classList.remove('out'); el.hidden = false;
+  const box = el.querySelector('.sentbox'); box.replaceWith(box.cloneNode(true)); // restart the drawing
+  buzz([12, 60, 18]);
+  closeLayer($('#sheet'));
+  setTimeout(() => closeLayer(el, 340), 1500);
+}
 /* ---------------- wiring ---------------- */
 // Segmented controls (export sheet)
 const segVal = id => { const b = document.querySelector(`#${id} button.on`); return b ? b.dataset.v : null; };
@@ -1911,7 +2223,6 @@ document.querySelectorAll('.seg').forEach(s => s.addEventListener('click', e => 
 }));
 
 $('#exportBtn').onclick = openSheet;
-$('#navExport').onclick = openSheet;
 $('#homeBtn').onclick = () => { if (screen === 'home') return $('#home').scrollTo({ top: 0, behavior: 'smooth' }); screen === 'doc' ? (tab = 'home', leaveDoc()) : go('home'); };
 $('#histBtn').onclick = () => { if (screen === 'hist') return $('#hist').scrollTo({ top: 0, behavior: 'smooth' }); renderHome(); screen === 'doc' ? (tab = 'hist', leaveDoc()) : go('hist'); };
 $('#seeAll').onclick = () => go('hist');
@@ -1924,13 +2235,14 @@ $('#editSettings').onclick = () => { lastPdf = null; sheetStep(false); };
 $('#shareBtn').onclick = async () => {
   if (!lastPdf) return;
   if (NATIVE) return nativeShare(lastPdf);
-  try { await navigator.share({ files: [lastPdf.file] }); } // file only, no caption
+  try { await navigator.share({ files: [lastPdf.file] }); celebrate('Terkirim'); } // file only, no caption; resolves once an app took it
   catch (e) { if (e.name !== 'AbortError') download(lastPdf.blob, lastPdf.name); }
 };
 $('#dlBtn').onclick = () => lastPdf && download(lastPdf.blob, lastPdf.name);
 
 ['#camIn', '#galIn'].forEach(s => $(s).addEventListener('change', e => {
   const files = e.target.files;
+  if (s === '#camIn' && camRetake && files.length) { const rec = camRetake; camRetake = null; if (isOpen($('#cam'))) closeCamera(); blobToCanvas(files[0]).then(c => replacePhoto(rec, c)).finally(() => { e.target.value = ''; }); return; }
   if (isOpen($('#cam'))) closeCamera();
   importFiles(files).finally(() => { e.target.value = ''; });
 }));
@@ -1985,14 +2297,17 @@ $('#introNext').onclick = () => {
 };
 
 /* ---------------- camera: many photos in a row, live edge outline ---------------- */
-let camStream = null, camQueue = Promise.resolve(), camShots = 0, camPending = 0, torchOn = false, camNew = [], camIC = null;
+let camStream = null, camQueue = Promise.resolve(), camShots = 0, camPending = 0, torchOn = false, camNew = [], camIC = null, camRetake = null;
+// Live look of each effect on the viewfinder (the saved photo gets the real effect).
+const LIVE_LOOK = { original: '', enhance: 'brightness(1.08) contrast(1.18) saturate(1.1)', gray: 'grayscale(1) contrast(1.08)', doc: 'grayscale(1) brightness(1.15) contrast(1.6)', bw: 'grayscale(1) brightness(1.2) contrast(3.2)' };
 let liveTarget = null, liveShow = null, liveSeen = 0, liveMiss = 0, liveHit = 0, liveLast = null, liveTimer = 0, liveRaf = 0;
 const liveCanvas = mkCanvas(1, 1);
 function updCam() {
-  $('#camThumb').hidden = !camShots;
+  $('#camThumb').hidden = !camShots || !!camRetake;
   $('#camCount').textContent = camShots;
-  $('#camDoneLbl').textContent = camShots ? 'Selesai' : 'Tutup';
-  $('#camDone').classList.toggle('go', camShots > 0);
+  $('#camDoneLbl').textContent = camRetake ? 'Batal' : camShots ? 'Selesai' : 'Tutup';
+  $('#camDone').classList.toggle('go', camShots > 0 && !camRetake);
+  $('#camVideo').style.filter = LIVE_LOOK[settings.filter] || '';
   $('#gridBtn').classList.toggle('on', !!settings.grid);
   $('#autoCropBtn').classList.toggle('on', !!settings.autocrop);
   $('#camGrid').classList.toggle('on', !!settings.grid);
@@ -2000,17 +2315,46 @@ function updCam() {
 }
 // Effect chosen right in the camera, like the photo modes of a phone camera.
 $('#modes').innerHTML = FILTERS.map(([k, t]) => `<button data-f="${k}">${t}</button>`).join('');
-$('#modes').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  settings.filter = b.dataset.f; saveSettings(); updCam(); buzz(6);
-  b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: REDUCED ? 'auto' : 'smooth' });
-  camHint(`Efek: ${b.textContent}`);
-});
+function setMode(f, scroll = true) {
+  const b = document.querySelector(`#modes button[data-f="${f}"]`);
+  if (!b) return;
+  if (scroll) { modeLock = Date.now(); b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: REDUCED ? 'auto' : 'smooth' }); }
+  if (f === settings.filter) return;
+  settings.filter = f; saveSettings(); updCam(); buzz(6);
+  camHint(b.textContent);
+}
+let modeLock = 0, modeT = 0;
+$('#modes').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.f); });
+// Swiping the strip: the word that stops in the middle becomes the effect.
+$('#modes').addEventListener('scroll', () => {
+  clearTimeout(modeT);
+  modeT = setTimeout(() => {
+    if (Date.now() - modeLock < 500) return;
+    const m = $('#modes'), mid = m.getBoundingClientRect().left + m.clientWidth / 2;
+    let best = null, bd = 1e9;
+    m.querySelectorAll('button').forEach(b => { const r = b.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - mid); if (d < bd) { bd = d; best = b; } });
+    if (best) setMode(best.dataset.f, false);
+  }, 90);
+}, { passive: true });
+// Swiping left/right on the viewfinder also changes the effect, like the iPhone camera.
+(() => {
+  let sx = null, sy = 0;
+  const v = document.querySelector('.camview');
+  v.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; });
+  v.addEventListener('pointerup', e => {
+    if (sx === null) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    const keys = FILTERS.map(f => f[0]), i = keys.indexOf(settings.filter) + (dx < 0 ? 1 : -1);
+    if (i >= 0 && i < keys.length) setMode(keys[i]);
+  });
+  v.addEventListener('pointercancel', () => { sx = null; });
+})();
 let hintT = 0;
 function camHint(msg) {
   const h = $('#camHint'); clearTimeout(hintT);
   h.classList.remove('ok'); h.textContent = msg; h.dataset.msg = '1';
-  hintT = setTimeout(() => { delete h.dataset.msg; h.textContent = settings.autocrop ? 'Arahkan ke dokumen' : 'Potong otomatis mati'; }, 1600);
+  hintT = setTimeout(() => { delete h.dataset.msg; h.classList.remove('ok'); h.textContent = settings.autocrop ? 'Arahkan ke dokumen' : 'Potong otomatis mati'; }, 1400);
 }
 $('#gridBtn').onclick = () => { settings.grid = !settings.grid; saveSettings(); updCam(); camHint(settings.grid ? 'Garis bantu nyala' : 'Garis bantu mati'); };
 $('#autoCropBtn').onclick = () => { settings.autocrop = !settings.autocrop; saveSettings(); liveTarget = null; updCam(); camHint(settings.autocrop ? 'Potong otomatis nyala' : 'Potong otomatis mati'); };
@@ -2060,9 +2404,10 @@ function liveDraw() {
   svg.classList.toggle('on', !!show);
   liveRaf = requestAnimationFrame(liveDraw);
 }
-async function openCamera() {
+async function openCamera(retake = null) {
   // No camera API (old browser): use the phone's camera app, one photo at a time.
-  if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { $('#camIn').click(); return; }
+  if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { camRetake = retake; $('#camIn').click(); return; }
+  camRetake = retake && retake.id ? retake : null;
   camShots = 0; camNew = []; torchOn = false; camIC = null; liveTarget = liveShow = liveLast = null; liveHit = 0; updCam();
   $('#camMsg').hidden = true; $('#torchBtn').hidden = true; $('#torchPh').hidden = false; $('#zooms').hidden = true;
   $('#torchBtn').classList.remove('on');
@@ -2114,6 +2459,18 @@ function snap() {
   frame.getContext('2d').drawImage(v, 0, 0);
   const live = settings.autocrop && liveTarget && performance.now() - liveSeen < 700 ? liveTarget.map(p => ({ ...p })) : null;
   const still = grabStill(frame); // starts now, so the photo matches what was on screen
+  if (camRetake) { // one new photo for the page being fixed
+    const rec = camRetake; camRetake = null;
+    buzz(25);
+    const f = $('#flash'); f.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => f.classList.remove('on')));
+    closeCamera(); busy('Memproses foto…');
+    still.then(c => {
+      const same = Math.abs(c.width / c.height - frame.width / frame.height) < 0.02;
+      return replacePhoto(rec, c, live && same ? live.map(p => ({ x: p.x * c.width, y: p.y * c.height })) : null);
+    });
+    return;
+  }
+  const look = settings.filter;
   const f = $('#flash'); f.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => f.classList.remove('on')));
   buzz(25);
   camShots++; camPending++;
@@ -2129,7 +2486,7 @@ function snap() {
     // Use the outline the user saw when the photo has the same shape as the preview; else detect again.
     const same = Math.abs(c.width / c.height - frame.width / frame.height) < 0.02;
     const corners = live && same ? live.map(p => ({ x: p.x * c.width, y: p.y * c.height })) : null;
-    camNew.push((await addAutoPage(c, corners)).id);
+    camNew.push((await addAutoPage(c, corners, look)).id);
   }).catch(e => { console.warn(e); toast('Satu foto gagal diproses'); })
     .finally(() => { camPending--; });
 }
@@ -2138,6 +2495,7 @@ $('#camGalIn').addEventListener('change', async e => {
   const files = [...e.target.files].filter(f => !f.type || f.type.startsWith('image/'));
   e.target.value = '';
   if (!files.length) return;
+  if (camRetake) { const rec = camRetake; camRetake = null; closeCamera(); return replacePhoto(rec, await blobToCanvas(files[0])); }
   ensureDoc();
   for (let i = 0; i < files.length; i++) {
     busy(files.length > 1 ? `Memproses ${i + 1} dari ${files.length}…` : 'Memproses foto…');
@@ -2172,6 +2530,7 @@ function flyToThumb(v, url, firstShot) {
 }
 // Finish: stop the camera, then let the user check and fix every new photo before it is final.
 async function closeCamera() {
+  camRetake = null;
   clearTimeout(liveTimer); cancelAnimationFrame(liveRaf);
   if (camStream) camStream.getTracks().forEach(t => t.stop());
   camStream = null; $('#camVideo').srcObject = null; liveTarget = liveShow = null;
@@ -2192,7 +2551,9 @@ if (NATIVE && Capacitor.Plugins.App) Capacitor.Plugins.App.addListener('backButt
   else if (isOpen($('#dlg'))) ($('#dlgCancel').hidden ? $('#dlgOk') : $('#dlgCancel')).click();
   else if (isOpen($('#intro'))) return;
   else if (isOpen($('#cam'))) closeCamera();
-  else if ($('#editor').classList.contains('open')) draft && draft.step === 'crop' ? $('#backBtn').click() : finishReview();
+  else if (isOpen($('#padSheet'))) closeLayer($('#padSheet'));
+  else if (isOpen($('#ocrSheet'))) closeLayer($('#ocrSheet'));
+  else if ($('#editor').classList.contains('open')) draft && draft.step !== 'filter' ? $('#backBtn').click() : finishReview();
   else if (isOpen($('#sheet'))) closeLayer($('#sheet'));
   else if (isOpen($('#setSheet'))) closeLayer($('#setSheet'));
   else if (selMode) setSel(false);
@@ -2311,8 +2672,6 @@ function navState(scr) {
   const nb = nav.getBoundingClientRect().bottom;
   nav.classList.toggle('scrolled', scr.scrollTop > 2);
   nav.classList.toggle('titled', title.getBoundingClientRect().bottom < nb + 2);
-  const ex = scr.querySelector('#exportBtn');
-  if (ex) $('#navExport').classList.toggle('off', ex.hidden || ex.getBoundingClientRect().bottom > nb);
 }
 document.querySelectorAll('.screen').forEach(scr => {
   let raf = 0;
