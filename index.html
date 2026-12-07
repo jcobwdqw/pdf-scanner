@@ -755,7 +755,7 @@ function closeLayer(el, ms = 320) {
   return new Promise(r => setTimeout(() => { if (el.classList.contains('out')) { el.hidden = true; el.classList.remove('out'); } r(); }, ms));
 }
 // Bump APP_VERSION (and version.json "web") on every published change.
-const APP_VERSION = '1.8.0';
+const APP_VERSION = '1.8.1';
 const SITE = 'https://jcobwdqw.github.io/pdf-scanner/';
 const WEB_FILES = ['index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const MAX_DIM = 4096; // keeps the full detail of 12-MP phone photos
@@ -966,7 +966,7 @@ function warp(src, q) {
 // Estimates the paper brightness at each pixel (removes shadows & uneven light).
 function paperLight(d, w, h, ch = -1) { // ch: -1 brightness, 0/1/2 one colour channel
   // 1) brightest luminance per block = paper colour there (text is darker, so it is ignored)
-  const k = Math.max(8, Math.round(Math.max(w, h) / 40));
+  const k = Math.max(8, Math.round(Math.max(w, h) / 60)); // fine grid: follows curled edges and soft shadows
   const sw = Math.ceil(w / k), sh = Math.ceil(h / k);
   let a = new Float32Array(sw * sh);
   for (let y = 0; y < h; y++) {
@@ -976,7 +976,8 @@ function paperLight(d, w, h, ch = -1) { // ch: -1 brightness, 0/1/2 one colour c
       if (l > a[i]) a[i] = l;
     }
   }
-  // 2) one max pass (blocks fully covered by ink), then two blur passes (smooth light falloff)
+  // 2) closing (max then min: fills blocks fully covered by ink without letting a bright
+  //    neighbour leak into a shadow, which left grey clouds), then two blurs (smooth falloff)
   const pass = useMax => {
     const b = new Float32Array(sw * sh);
     for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
@@ -992,7 +993,19 @@ function paperLight(d, w, h, ch = -1) { // ch: -1 brightness, 0/1/2 one colour c
     }
     a = b;
   };
-  pass(true); pass(false); pass(false);
+  const erode = () => {
+    const b = new Float32Array(sw * sh);
+    for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
+      let m = 1e9;
+      for (let dy = -1; dy <= 1; dy++) {
+        const yy = y + dy; if (yy < 0 || yy >= sh) continue;
+        for (let dx = -1; dx <= 1; dx++) { const xx = x + dx; if (xx >= 0 && xx < sw && a[yy * sw + xx] < m) m = a[yy * sw + xx]; }
+      }
+      b[y * sw + x] = m;
+    }
+    a = b;
+  };
+  pass(true); erode(); pass(false); pass(false);
   // 3) bilinear upsample to full size
   const out = new Uint8Array(w * h);
   for (let y = 0; y < h; y++) {
@@ -1048,6 +1061,14 @@ function applyFilter(src, f) {
   //    gamma under 1 keeps the soft edge of each stroke, so letters look printed, not bloated
   const [lo, hi, g] = f === 'bw' ? [0.62, 0.76, 1] : [0.45, 0.86, 0.9];
   for (let j = 0; j < n * 4; j += 4) for (let k = 0; k < 3; k++) d[j + k] = tone(d[j + k] / P, lo, hi, g);
+  // 4) faint colour is camera error (pink/purple clouds, coloured fringes on letters): make it
+  //    neutral. Strong colour (stamps, blue-ink signatures) is kept.
+  if (color) for (let j = 0; j < n * 4; j += 4) {
+    const r = d[j], gg = d[j + 1], bb = d[j + 2], mx = Math.max(r, gg, bb), c = mx - Math.min(r, gg, bb);
+    if (c >= 70) continue;
+    const l = 0.299 * r + 0.587 * gg + 0.114 * bb, t = c <= 30 ? 0 : (c - 30) / 40;
+    d[j] = l + (r - l) * t; d[j + 1] = l + (gg - l) * t; d[j + 2] = l + (bb - l) * t;
+  }
   if (f !== 'bw') despeckle(d, w, h);
   x.putImageData(id, 0, 0);
   return c;
