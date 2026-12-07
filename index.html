@@ -705,6 +705,7 @@
       <button class="gitem" data-set="filter"><span class="gi blue"><i class="ic" data-ic="auto"></i></span>Filter awal<span class="val"></span></button>
       <button class="gitem" data-set="size"><span class="gi orange"><i class="ic" data-ic="doc"></i></span>Ukuran halaman<span class="val"></span></button>
       <button class="gitem" data-set="quality"><span class="gi purple"><i class="ic" data-ic="sliders"></i></span>Kualitas PDF<span class="val"></span></button>
+      <button class="gitem" data-set="cam"><span class="gi gray"><i class="ic" data-ic="camera"></i></span>Kamera<span class="val"></span></button>
       <div class="gitem" id="camSizeRow" hidden><span class="gi gray"><i class="ic" data-ic="camera"></i></span>Resolusi kamera<span class="val" id="camSizeVal"></span></div>
     </div>
     <div class="group">
@@ -755,13 +756,17 @@ function closeLayer(el, ms = 320) {
   return new Promise(r => setTimeout(() => { if (el.classList.contains('out')) { el.hidden = true; el.classList.remove('out'); } r(); }, ms));
 }
 // Bump APP_VERSION (and version.json "web") on every published change.
-const APP_VERSION = '1.8.1';
+const APP_VERSION = '1.9.0';
 const SITE = 'https://jcobwdqw.github.io/pdf-scanner/';
 const WEB_FILES = ['index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const MAX_DIM = 4096; // keeps the full detail of 12-MP phone photos
 const FILTERS = [['original','Asli'],['enhance','Ditingkatkan'],['gray','Abu-abu'],['doc','Dokumen'],['bw','Hitam Putih']];
 const SIZES = [['a4','A4'],['letter','Letter'],['fit','Sesuai foto']];
 const QUALITIES = [['high','Terbaik'],['medium','Sedang'],['small','Kecil']];
+// iPhone gives web pages only video frames (no focus lock, no close-up lens, no photo processing),
+// so there its own Camera app takes far sharper document photos.
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const CAMS = [['hp', IOS ? 'Kamera iPhone' : 'Kamera HP'], ['app', 'Kamera aplikasi']];
 // Thin line icons in the style of iOS symbols (drawn for this app).
 const ICONS = {
   scanner:'M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M8.5 8.5h7M8.5 12h7M8.5 15.5h4.5',
@@ -1350,7 +1355,7 @@ const SCREENS = { home: '#home', hist: '#hist', doc: '#docView' };
 let selMode = false;
 const selected = new Set();
 const isSel = p => selected.has(p.id);
-const settings = Object.assign({ filter: 'original', size: 'a4', quality: 'high', grid: false, autocrop: true, limit: '0', ocrPdf: false }, JSON.parse(localStorage.getItem('settings') || '{}'));
+const settings = Object.assign({ cam: IOS ? 'hp' : 'app', filter: 'original', size: 'a4', quality: 'high', grid: false, autocrop: true, limit: '0', ocrPdf: false }, JSON.parse(localStorage.getItem('settings') || '{}'));
 // v1.4: photos stay exactly as taken (effect only when the user picks one) and PDFs keep full quality
 if (!localStorage.getItem('defaults14')) { settings.quality = 'high'; try { localStorage.setItem('defaults14', '1'); } catch (e) {} }
 // v1.7.1: "Otomatis" is gone; photos start as taken ("Asli") and the user picks an effect if wanted.
@@ -2687,7 +2692,7 @@ $('#delSelBtn').onclick = () => deletePages(pages.filter(isSel));
 $('#moveSelBtn').onclick = moveSelected;
 
 /* ----- settings ----- */
-const OPTS = { filter: FILTERS, size: SIZES, quality: QUALITIES };
+const OPTS = { filter: FILTERS, size: SIZES, quality: QUALITIES, cam: CAMS };
 const labelOf = (k, v) => (OPTS[k].find(o => o[0] === v) || OPTS[k][0])[1];
 function renderSettings() {
   document.querySelectorAll('[data-set]').forEach(b => { b.querySelector('.val').innerHTML = `${labelOf(b.dataset.set, settings[b.dataset.set])}${ic('right')}`; });
@@ -2842,7 +2847,7 @@ function liveDraw() {
 function cardHint() { $('#camHint').classList.remove('ok'); $('#camHint').textContent = camCard.sides.length ? 'Balik kartu: sisi belakang' : 'Sisi depan kartu'; }
 async function openCamera(retake = null, card = false) {
   // No camera API (old browser): use the phone's camera app, one photo at a time.
-  if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { camRetake = retake; $('#camIn').click(); return; }
+  if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) || (!card && settings.cam === 'hp')) { camRetake = retake && retake.id ? retake : null; $('#camIn').click(); return; }
   camRetake = retake && retake.id ? retake : null;
   camCard = card ? { sides: [], look: settings.filter } : null;
   camShots = 0; camNew = []; torchOn = false; camIC = null; liveTarget = liveShow = liveLast = null; liveHit = 0; updCam();
@@ -2906,7 +2911,7 @@ function showCamSize() {
   const v = localStorage.getItem('camSize'); if (!v) return;
   const [w, h] = v.split('x').map(Number), mp = w * h / 1e6;
   $('#camSizeVal').textContent = `${mp >= 10 ? Math.round(mp) : mp.toFixed(1).replace('.', ',')} MP`;
-  $('#camSizeRow').hidden = false;
+  $('#camSizeRow').hidden = settings.cam !== 'app';
 }
 $('#zooms').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b || !camStream) return;
