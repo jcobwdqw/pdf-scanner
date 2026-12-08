@@ -1,1 +1,1 @@
-{"web": "2.2.0", "apk": {"versionCode": 3, "versionName": "1.2", "file": "PDF-Scanner.apk"}, "notes": "Hasil scan tegak lurus: tepi kertas dideteksi presisi, sisi-sisi sejajar"}
+{"web":"2.2.1","apk":{"versionCode":3,"versionName":"1.2","file":"PDF-Scanner.apk"},"notes":"Kop surat tidak lagi terpotong: garis di bawah kop tidak dikira tepi kertas"}

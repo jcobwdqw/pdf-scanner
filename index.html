@@ -761,7 +761,7 @@ function closeLayer(el, ms = 320) {
   return new Promise(r => setTimeout(() => { if (el.classList.contains('out')) { el.hidden = true; el.classList.remove('out'); } r(); }, ms));
 }
 // Bump APP_VERSION (and version.json "web") on every published change.
-const APP_VERSION = '2.2.0';
+const APP_VERSION = '2.2.1';
 const SITE = 'https://jcobwdqw.github.io/pdf-scanner/';
 const WEB_FILES = ['index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const MAX_DIM = 4096; // keeps the full detail of 12-MP phone photos
@@ -1369,7 +1369,120 @@ function detectEdges(d, w, h) {
   return best;
 }
 function detectQuad(d, w, h) {
-  return detectEdges(d, w, h) || detectRegion(d, w, h);
+  const q = detectEdges(d, w, h) || detectRegion(d, w, h);
+  return q && extendQuad(d, w, h, q);
+}
+// A printed line (the double rule under a letterhead, a table's border) can pass for the sheet's
+// edge and cut off everything beyond it. When a side sits on a dark printed line with paper carrying
+// on past it, the side is pushed out to where the paper really ends — or to the photo's border when
+// the sheet runs off the photo and there is printing on the way (a bare table is never taken).
+function extendQuad(d, w, h, q) {
+  const n = w * h, G = new Float32Array(n), C = new Float32Array(n);
+  for (let i = 0, j = 0; i < n; i++, j += 4) {
+    const r = d[j], g = d[j + 1], b = d[j + 2];
+    G[i] = 0.299 * r + 0.587 * g + 0.114 * b;
+    C[i] = (r > g ? (r > b ? r : b) : (g > b ? g : b)) - (r < g ? (r < b ? r : b) : (g < b ? g : b));
+  }
+  const inImg = (x, y) => x >= 0 && y >= 0 && x <= w - 1 && y <= h - 1;
+  const ix = (x, y) => Math.round(y) * w + Math.round(x);
+  const isPaper = (x, y, ref) => { const i = ix(x, y); return G[i] >= ref * 0.86 && C[i] < 45; };
+  const cx = (q[0].x + q[1].x + q[2].x + q[3].x) / 4, cy = (q[0].y + q[1].y + q[2].y + q[3].y) / 4;
+  const L = Math.max(6, Math.round(Math.max(w, h) * 0.05)); // a dark run this long is background, not print
+  const lines = [];
+  let moved = false;
+  for (let e = 0; e < 4; e++) {
+    const A = q[e], B = q[(e + 1) % 4], len = Math.hypot(B.x - A.x, B.y - A.y);
+    lines.push({ x: A.x, y: A.y, dx: (B.x - A.x) / (len || 1), dy: (B.y - A.y) / (len || 1) });
+    if (len < 20) continue;
+    let nx = -lines[e].dy, ny = lines[e].dx;
+    if ((A.x + B.x) / 2 * nx + (A.y + B.y) / 2 * ny < cx * nx + cy * ny) { nx = -nx; ny = -ny; } // outward
+    const P2 = q[(e + 2) % 4], P3 = q[(e + 3) % 4];
+    const maxExt = (((A.x + B.x - P2.x - P3.x) / 2) * nx + ((A.y + B.y - P2.y - P3.y) / 2) * ny) * 0.35;
+    const N = Math.max(24, Math.round(len * 0.85)), cols = [];
+    for (let k = 0; k < N; k++) {
+      const t = 0.075 + 0.85 * k / (N - 1), px = A.x + (B.x - A.x) * t, py = A.y + (B.y - A.y) * t;
+      let ref = 0; // the paper's own brightness just inside (brightest sample, so text doesn't count)
+      for (let o = 3; o <= 12; o++) { const x = px - nx * o, y = py - ny * o; if (inImg(x, y)) ref = Math.max(ref, G[ix(x, y)]); }
+      cols.push({ px, py, ref });
+    }
+    // is the side a dark printed line with paper right beyond it?
+    let printed = 0;
+    for (const c of cols) {
+      if (c.ref < 60) continue;
+      let mid = 255, out = false;
+      for (let o = -2; o <= 2; o++) { const x = c.px + nx * o, y = c.py + ny * o; if (inImg(x, y)) mid = Math.min(mid, G[ix(x, y)]); }
+      for (let o = 2; o <= 5 && !out; o++) { const x = c.px + nx * o, y = c.py + ny * o; out = inImg(x, y) && isPaper(x, y, c.ref); }
+      if (out && mid <= c.ref - Math.max(25, c.ref * 0.15)) printed++;
+    }
+    if (printed < N * 0.5) continue;
+    // walk outward over paper (and the print on it) until a long dark run or the photo's border
+    const pts = [];
+    let far = 0, content = 0;
+    for (const c of cols) {
+      let last = 0, run = 0, seen = false, crossed = false, res = '', o = 1;
+      for (; ; o++) {
+        if (o > maxExt) { res = 'far'; break; }
+        const x = c.px + nx * o, y = c.py + ny * o;
+        if (!inImg(x, y)) { res = run ? 'edge' : 'border'; break; }
+        if (isPaper(x, y, c.ref)) { if (run && seen) crossed = true; seen = true; last = o; run = 0; }
+        else if (++run >= L) { res = 'edge'; break; }
+      }
+      if (res === 'far') { far++; continue; }
+      if (crossed) content++;
+      pts.push(res === 'border'
+        ? { x: clamp(c.px + nx * o, 0, w), y: clamp(c.py + ny * o, 0, h), b: 1 }
+        : { x: c.px + nx * (last + 0.5), y: c.py + ny * (last + 0.5), b: 0 });
+    }
+    if (far > N * 0.5 || pts.length < N * 0.4) continue;
+    // Paper reaching the photo's border all along the side (between the letters of a heading cut by
+    // the border, too) means the sheet runs off the photo: the side becomes the border itself.
+    // Paper running into a bare bright table or wall has nothing printed on the way, and is left alone.
+    const atB = pts.filter(p => p.b), pr = atB.map(p => (p.x - A.x) * lines[e].dx + (p.y - A.y) * lines[e].dy);
+    let fit;
+    if (atB.length >= N * 0.25 && Math.max(...pr) - Math.min(...pr) >= len * 0.4 && content >= N * 0.2) {
+      const exits = cols.map(c => {
+        const tx = nx > 1e-6 ? (w - c.px) / nx : nx < -1e-6 ? -c.px / nx : Infinity;
+        const ty = ny > 1e-6 ? (h - c.py) / ny : ny < -1e-6 ? -c.py / ny : Infinity, t = Math.min(tx, ty);
+        return { x: clamp(c.px + nx * t, 0, w), y: clamp(c.py + ny * t, 0, h), b: 1 };
+      });
+      fit = robustLine(exits, 1, len * 0.25);
+      if (!fit || fit.inl.length < N * 0.5) continue;
+    } else {
+      fit = robustLine(pts, 1.5, len * 0.25); // where the paper ends
+      if (!fit || fit.inl.length < N * 0.4 || fit.inl.filter(p => p.b).length > fit.inl.length * 0.5) continue;
+    }
+    const off = P => { const den = nx * fit.dy - ny * fit.dx; return Math.abs(den) < 1e-6 ? NaN : ((fit.x - P.x) * fit.dy - (fit.y - P.y) * fit.dx) / den; };
+    const oA = off(A), oB = off(B);
+    if (!(Math.min(oA, oB) >= 1.5 && Math.max(oA, oB) <= maxExt)) continue;
+    lines[e] = fit; moved = true;
+  }
+  if (!moved) return q;
+  const out = [];
+  for (let e = 0; e < 4; e++) {
+    const a = lines[(e + 3) % 4], b = lines[e], den = a.dx * b.dy - a.dy * b.dx;
+    if (Math.abs(den) < 1e-6) return q;
+    const t = ((b.x - a.x) * b.dy - (b.y - a.y) * b.dx) / den, x = a.x + a.dx * t, y = a.y + a.dy * t;
+    if (x < -w * 0.05 || y < -h * 0.05 || x > w * 1.05 || y > h * 1.05) return q;
+    out.push({ x: clamp(x, 0, w), y: clamp(y, 0, h) });
+  }
+  return convex(out) ? out : q;
+}
+// Line through the most points (best pair of samples, within tol), then refitted on those points.
+function robustLine(pts, tol, span) {
+  const m = Math.min(pts.length, 40), S = [];
+  for (let i = 0; i < m; i++) S.push(pts[Math.floor(i * pts.length / m)]);
+  let best = null, bestN = 0;
+  for (let i = 0; i < m; i++) for (let j = i + 1; j < m; j++) {
+    const a = S[i], dx = S[j].x - a.x, dy = S[j].y - a.y, l = Math.hypot(dx, dy);
+    if (l < span) continue;
+    const ex = dx / l, ey = dy / l;
+    let c = 0; for (const p of pts) if (Math.abs((p.x - a.x) * ey - (p.y - a.y) * ex) <= tol) c++;
+    if (c > bestN) { bestN = c; best = { a, ex, ey }; }
+  }
+  if (!best) return null;
+  const inl = pts.filter(p => Math.abs((p.x - best.a.x) * best.ey - (p.y - best.a.y) * best.ex) <= tol);
+  const f = fitLine(inl);
+  return f && Object.assign(f, { inl });
 }
 // Fallback: the sheet as one bright (or dark) blob.
 function detectRegion(d, w, h) {
@@ -1463,6 +1576,8 @@ function refineQuad(src, q) {
     for (let e = 0; e < 4; e++) {
       const A = Q[e], B = Q[(e + 1) % 4], len = Math.hypot(B.x - A.x, B.y - A.y);
       if (len < 20) return q;
+      const m = Math.max(2, Math.max(w, h) * 0.004); // a side lying on the photo's border has no paper edge to find
+      if ((A.y < m && B.y < m) || (A.y > h - m && B.y > h - m) || (A.x < m && B.x < m) || (A.x > w - m && B.x > w - m)) { lines.push(null); continue; }
       const ux = (B.x - A.x) / len, uy = (B.y - A.y) / len;
       let nx = -uy, ny = ux;
       if ((A.x + B.x) / 2 * nx + (A.y + B.y) / 2 * ny < cx * nx + cy * ny) { nx = -nx; ny = -ny; } // outward
