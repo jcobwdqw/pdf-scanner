@@ -180,7 +180,9 @@
   .etop{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px}
   .etop b{font-size:17px;font-weight:600;text-align:center;flex:1}
   .etop>button,.etopph{flex:0 0 116px}
-  .etop>#backBtn{background:none;text-align:left;padding:0 8px}
+  .etop>#backBtn{background:none;text-align:left;padding:0 8px;display:flex;align-items:center;gap:2px;color:#fff}
+  .etop>#backBtn.back{color:#0a84ff;padding-left:0}
+  .etop>#backBtn .ic{width:24px;height:24px;stroke-width:2.4}
   .etop .hide{visibility:hidden}
   .iconbtn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.12)}
   .iconbtn .ic{width:22px;height:22px;stroke-width:2.2}
@@ -759,7 +761,7 @@ function closeLayer(el, ms = 320) {
   return new Promise(r => setTimeout(() => { if (el.classList.contains('out')) { el.hidden = true; el.classList.remove('out'); } r(); }, ms));
 }
 // Bump APP_VERSION (and version.json "web") on every published change.
-const APP_VERSION = '2.0.0';
+const APP_VERSION = '2.1.0';
 const SITE = 'https://jcobwdqw.github.io/pdf-scanner/';
 const WEB_FILES = ['index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const MAX_DIM = 4096; // keeps the full detail of 12-MP phone photos
@@ -936,17 +938,35 @@ function sheetRatio(q, iw, ih) {
   return isFinite(r) && r > 0.2 && r < 5 ? r : side;
 }
 function warp(src, q) {
-  if (isFull(src, q)) return src;
+  const plan = warpPlan(src, q); if (!plan) return src;
+  const { W, H, m } = plan, sw = src.width, sh = src.height, sd = ctx2d(src).getImageData(0, 0, sw, sh).data;
+  const out = mkCanvas(W, H), ox = ctx2d(out), oid = ox.createImageData(W, H);
+  warpPixels(sd, sw, sh, m, W, H, oid.data);
+  ox.putImageData(oid, 0, 0);
+  return out;
+}
+function warpPlan(src, q) { // output size and mapping, or null when the page is the whole photo
+  if (isFull(src, q)) return null;
   const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), ratio = sheetRatio(q, src.width, src.height);
   const Wm = Math.max(d(q[0], q[1]), d(q[3], q[2])), Hm = Math.max(d(q[0], q[3]), d(q[1], q[2]));
   let H = Math.max(Hm, Wm / ratio), W = H * ratio;
   const sc = Math.min(1, MAX_DIM / Math.max(W, H));
   W = Math.max(16, Math.round(W * sc)); H = Math.max(16, Math.round(H * sc));
   const m = homography([{x:0,y:0},{x:W,y:0},{x:W,y:H},{x:0,y:H}], q);
-  if (!m) return src;
+  return m ? { W, H, m } : null;
+}
+async function warpAsync(src, q) {
+  const plan = warpPlan(src, q); if (!plan) return src;
+  const { W, H, m } = plan, sd = ctx2d(src).getImageData(0, 0, src.width, src.height).data;
+  let od;
+  try { od = await offMain('warp', { sd, sw: src.width, sh: src.height, m, W, H }, [sd.buffer]); }
+  catch (e) { return warp(src, q); }
+  const out = mkCanvas(W, H); ctx2d(out).putImageData(new ImageData(od, W, H), 0, 0);
+  return out;
+}
+// Straightens the page: every output pixel looks up its place in the photo (bilinear).
+function warpPixels(sd, sw, sh, m, W, H, od = new Uint8ClampedArray(W * H * 4)) {
   const [a, b, c, dd, e, f, g, h] = m;
-  const sw = src.width, sh = src.height, sd = ctx2d(src).getImageData(0, 0, sw, sh).data;
-  const out = mkCanvas(W, H), ox = ctx2d(out), oid = ox.createImageData(W, H), od = oid.data;
   const maxU = sw - 1.001, maxV = sh - 1.001, row = sw * 4;
   let j = 0;
   for (let y = 0; y < H; y++) {
@@ -966,98 +986,176 @@ function warp(src, q) {
       od[j + 3] = 255;
     }
   }
-  ox.putImageData(oid, 0, 0);
-  return out;
+  return od;
+}
+// One background worker runs the heavy pixel work, made from the same functions as above, so
+// there is one copy of the code. Without workers it all simply runs here.
+let pixWorker, pixSeq = 0;
+const pixJobs = new Map();
+function offMain(op, a, transfer) {
+  const local = () => op === 'warp' ? warpPixels(a.sd, a.sw, a.sh, a.m, a.W, a.H) : filterPixels(a.d, a.w, a.h, a.f);
+  if (pixWorker === undefined) {
+    try {
+      const fns = [paperGrids, slide, boxBlur, unsharp, despeckle, cleanSpecks, filterPixels, warpPixels].map(String).join('\n');
+      const src = `const tone = ${tone};\n${fns}\nonmessage = e => { const { id, op, a } = e.data; try {
+        const r = op === 'warp' ? warpPixels(a.sd, a.sw, a.sh, a.m, a.W, a.H) : filterPixels(a.d, a.w, a.h, a.f);
+        postMessage({ id, r }, [r.buffer]); } catch (err) { postMessage({ id, err: String(err) }); } };`;
+      pixWorker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+      pixWorker.onmessage = e => { const j = pixJobs.get(e.data.id); if (!j) return; pixJobs.delete(e.data.id); e.data.err ? j.rej(new Error(e.data.err)) : j.res(e.data.r); };
+      pixWorker.onerror = () => { pixWorker = null; pixJobs.forEach(j => j.rej(new Error('worker'))); pixJobs.clear(); };
+    } catch (e) { pixWorker = null; }
+  }
+  if (!pixWorker) return Promise.resolve(local());
+  // the pixels move to the worker (no copy); on failure the caller redoes the work here
+  return new Promise((res, rej) => { const id = ++pixSeq; pixJobs.set(id, { res, rej }); pixWorker.postMessage({ id, op, a }, transfer); });
 }
 
 /* ---------------- filters ---------------- */
 // Estimates the paper brightness at each pixel (removes shadows & uneven light).
-function paperLight(d, w, h, ch = -1) { // ch: -1 brightness, 0/1/2 one colour channel
-  // 1) brightest luminance per block = paper colour there (text is darker, so it is ignored)
-  const k = Math.max(8, Math.round(Math.max(w, h) / 60)); // fine grid: follows curled edges and soft shadows
-  const sw = Math.ceil(w / k), sh = Math.ceil(h / k);
-  let a = new Float32Array(sw * sh);
-  for (let y = 0; y < h; y++) {
-    const by = ((y / k) | 0) * sw;
-    for (let x = 0, j = y * w * 4; x < w; x++, j += 4) {
-      const l = ch < 0 ? 0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2] : d[j + ch], i = by + ((x / k) | 0);
-      if (l > a[i]) a[i] = l;
+// Morphological closing on a small copy: a max filter wipes out the ink (letters are thinner than
+// the window), then a min filter of the same size brings shadow borders back to where they really
+// are. Unlike block averages this follows a sharp shadow edge, so no dark band is left behind.
+function paperGrids(d, w, h, color) { // small grids [brightness, R, G, B] of the paper
+  const s = Math.min(1, 600 / Math.max(w, h)), sw = Math.max(8, Math.round(w * s)), sh = Math.max(8, Math.round(h * s));
+  const L = new Float32Array(sw * sh), R = color ? new Float32Array(sw * sh) : null, G = color ? new Float32Array(sw * sh) : null, B = color ? new Float32Array(sw * sh) : null;
+  const XS = new Int32Array(w);
+  for (let x = 0; x < w; x++) XS[x] = Math.min(sw - 1, (x * s) | 0);
+  for (let y = 0; y < h; y++) { // brightest value per cell of the small copy
+    const by = Math.min(sh - 1, (y * s) | 0) * sw;
+    if (color) for (let x = 0, j = y * w * 4; x < w; x++, j += 4) {
+      const i = by + XS[x], r = d[j], g = d[j + 1], b = d[j + 2], l = (r * 77 + g * 150 + b * 29) >> 8;
+      if (l > L[i]) L[i] = l; if (r > R[i]) R[i] = r; if (g > G[i]) G[i] = g; if (b > B[i]) B[i] = b;
+    } else for (let x = 0, j = y * w * 4; x < w; x++, j += 4) {
+      const i = by + XS[x], l = (d[j] * 77 + d[j + 1] * 150 + d[j + 2] * 29) >> 8;
+      if (l > L[i]) L[i] = l;
     }
   }
-  // 2) closing (max then min: fills blocks fully covered by ink without letting a bright
-  //    neighbour leak into a shadow, which left grey clouds), then two blurs (smooth falloff)
-  const pass = useMax => {
-    const b = new Float32Array(sw * sh);
-    for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
-      let m = 0, s = 0, n = 0;
-      for (let dy = -1; dy <= 1; dy++) {
-        const yy = y + dy; if (yy < 0 || yy >= sh) continue;
-        for (let dx = -1; dx <= 1; dx++) {
-          const xx = x + dx; if (xx < 0 || xx >= sw) continue;
-          const v = a[yy * sw + xx]; if (v > m) m = v; s += v; n++;
-        }
-      }
-      b[y * sw + x] = useMax ? m : s / n;
+  const r = Math.max(3, Math.round(Math.max(sw, sh) / 90));
+  const fin = a => { a = slide(a, sw, sh, r, true); a = slide(a, sw, sh, r, false); a = boxBlur(a, sw, sh, 2); return boxBlur(a, sw, sh, 2); };
+  return { s, sw, sh, g: color ? [fin(L), fin(R), fin(G), fin(B)] : [fin(L)] };
+}
+// Max (or min) over a (2r+1)² square, in O(1) per pixel (van Herk / Gil-Werman, both directions).
+function slide(a, w, h, r, isMax) {
+  const pick = isMax ? (p, q) => (p > q ? p : q) : (p, q) => (p < q ? p : q);
+  const pass = (src, len, lines, at) => {
+    const dst = new Float32Array(src.length), k = 2 * r + 1, n = len + 2 * r;
+    const g = new Float32Array(n), hb = new Float32Array(n), v = new Float32Array(n);
+    for (let L = 0; L < lines; L++) {
+      for (let i = 0; i < n; i++) v[i] = src[at(L, Math.min(len - 1, Math.max(0, i - r)))];
+      for (let i = 0; i < n; i++) g[i] = i % k ? pick(g[i - 1], v[i]) : v[i];
+      for (let i = n - 1; i >= 0; i--) hb[i] = (i % k === k - 1 || i === n - 1) ? v[i] : pick(hb[i + 1], v[i]);
+      for (let i = 0; i < len; i++) dst[at(L, i)] = pick(hb[i], g[i + 2 * r]);
     }
-    a = b;
+    return dst;
   };
-  const erode = () => {
-    const b = new Float32Array(sw * sh);
-    for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
-      let m = 1e9;
-      for (let dy = -1; dy <= 1; dy++) {
-        const yy = y + dy; if (yy < 0 || yy >= sh) continue;
-        for (let dx = -1; dx <= 1; dx++) { const xx = x + dx; if (xx >= 0 && xx < sw && a[yy * sw + xx] < m) m = a[yy * sw + xx]; }
+  const t = pass(a, w, h, (L, i) => L * w + i);
+  return pass(t, h, w, (L, i) => i * w + L);
+}
+function boxBlur(a, w, h, r) {
+  const t = new Float32Array(a.length), o = new Float32Array(a.length), k = 2 * r + 1;
+  for (let y = 0; y < h; y++) { let sum = 0; for (let i = -r; i <= r; i++) sum += a[y * w + Math.min(w - 1, Math.max(0, i))];
+    for (let x = 0; x < w; x++) { t[y * w + x] = sum / k; sum += a[y * w + Math.min(w - 1, x + r + 1)] - a[y * w + Math.max(0, x - r)]; } }
+  for (let x = 0; x < w; x++) { let sum = 0; for (let i = -r; i <= r; i++) sum += t[Math.min(h - 1, Math.max(0, i)) * w + x];
+    for (let y = 0; y < h; y++) { o[y * w + x] = sum / k; sum += t[Math.min(h - 1, y + r + 1) * w + x] - t[Math.max(0, y - r) * w + x]; } }
+  return o;
+}
+// Removes small dark specks (dust, dirt, noise) that stand alone on the paper. A mark is kept when
+// any other ink, even faint, is near it, so the dot of an i, full stops and colons all stay.
+// Uses two bytes per pixel only, so 12-MP pages stay light on the phone's memory.
+function cleanSpecks(d, w, h) {
+  const n = w * h, m = new Uint8Array(n); // 0 paper, 1 faint ink, 2 dark ink, 3 dark & visited
+  for (let i = 0, j = 0; i < n; i++, j += 4) { const l = (d[j] * 77 + d[j + 1] * 150 + d[j + 2] * 29) >> 8; m[i] = l < 150 ? 2 : l < 225 ? 1 : 0; }
+  const big = Math.max(w, h), maxSide = Math.max(3, Math.round(big / 140)), maxArea = Math.round(maxSide * maxSide * 0.6);
+  const R = Math.max(6, Math.round(big / 55)), stack = [];
+  for (let st = 0; st < n; st++) {
+    if (m[st] !== 2) continue;
+    m[st] = 3; stack.push(st);
+    let x0 = w, y0 = h, x1 = 0, y1 = 0, area = 0;
+    while (stack.length) {
+      const i = stack.pop(), x = i % w, y = (i / w) | 0; area++;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      if (x > 0 && m[i - 1] === 2) { m[i - 1] = 3; stack.push(i - 1); }
+      if (x < w - 1 && m[i + 1] === 2) { m[i + 1] = 3; stack.push(i + 1); }
+      if (y > 0 && m[i - w] === 2) { m[i - w] = 3; stack.push(i - w); }
+      if (y < h - 1 && m[i + w] === 2) { m[i + w] = 3; stack.push(i + w); }
+    }
+    if (area > maxArea || x1 - x0 >= maxSide || y1 - y0 >= maxSide) continue;
+    // any ink in the surrounding window, outside the speck's own small box?
+    const ax0 = Math.max(0, x0 - R), ay0 = Math.max(0, y0 - R), ax1 = Math.min(w - 1, x1 + R), ay1 = Math.min(h - 1, y1 + R);
+    let near = false;
+    for (let y = ay0; y <= ay1 && !near; y++) {
+      const inY = y >= y0 - 2 && y <= y1 + 2;
+      for (let x = ax0, i = y * w + ax0; x <= ax1; x++, i++) {
+        if (m[i] && !(inY && x >= x0 - 2 && x <= x1 + 2)) { near = true; break; }
       }
-      b[y * sw + x] = m;
     }
-    a = b;
-  };
-  pass(true); erode(); pass(false); pass(false);
-  // 3) bilinear upsample to full size
-  const out = new Uint8Array(w * h);
-  for (let y = 0; y < h; y++) {
-    let gy = (y + 0.5) / k - 0.5; gy = gy < 0 ? 0 : gy > sh - 1 ? sh - 1 : gy;
-    const y0 = gy | 0, y1 = Math.min(y0 + 1, sh - 1), fy = gy - y0;
-    for (let x = 0; x < w; x++) {
-      let gx = (x + 0.5) / k - 0.5; gx = gx < 0 ? 0 : gx > sw - 1 ? sw - 1 : gx;
-      const x0 = gx | 0, x1 = Math.min(x0 + 1, sw - 1), fx = gx - x0;
-      const t = a[y0 * sw + x0] + (a[y0 * sw + x1] - a[y0 * sw + x0]) * fx;
-      const b = a[y1 * sw + x0] + (a[y1 * sw + x1] - a[y1 * sw + x0]) * fx;
-      out[y * w + x] = t + (b - t) * fy;
-    }
+    if (near) continue;
+    for (let y = Math.max(0, y0 - 2); y <= Math.min(h - 1, y1 + 2); y++)
+      for (let x = Math.max(0, x0 - 2), j = (y * w + x) * 4; x <= Math.min(w - 1, x1 + 2); x++, j += 4) { d[j] = d[j + 1] = d[j + 2] = 255; m[y * w + x] = 0; }
   }
-  return out;
 }
 // Looks, CamScanner-style. Every colour channel is divided by its own paper estimate, so the
 // paper turns white everywhere (shadows and the colour of the lamp light disappear), then a tone
 // curve makes ink deep and clean. Stamps and signatures keep their colour.
 const tone = (n, lo, hi, g) => { let t = (n - lo) / (hi - lo); t = t < 0 ? 0 : t > 1 ? 1 : t; return 255 * Math.pow(t, g); };
-function applyFilter(src, f) {
-  if (f === 'original') return src;
-  if (f === 'auto') f = 'enhance'; // pages saved with the removed "Otomatis" look
+function filterCanvas(src, f) { // the page at the size the look works on
   // Only black & white enlarges small photos first (its hard edges look blocky otherwise); the
   // other looks keep the photo's own pixels, like an ordinary office scan.
   const big = Math.max(src.width, src.height), up = f === 'bw' && big < 2000 ? Math.min(2, 2200 / big) : 1;
   const w = Math.round(src.width * up), h = Math.round(src.height * up), c = mkCanvas(w, h), x = ctx2d(c);
   x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, w, h);
-  const id = x.getImageData(0, 0, w, h), d = id.data, n = w * h;
+  return c;
+}
+function applyFilter(src, f) {
+  if (f === 'original') return src;
+  if (f === 'auto') f = 'enhance'; // pages saved with the removed "Otomatis" look
+  const c = filterCanvas(src, f), x = ctx2d(c), id = x.getImageData(0, 0, c.width, c.height);
+  filterPixels(id.data, c.width, c.height, f);
+  x.putImageData(id, 0, 0);
+  return c;
+}
+// Same, off the main thread: the screen (camera, animations) stays smooth while a page is made.
+async function applyFilterAsync(src, f) {
+  if (f === 'original') return src;
+  if (f === 'auto') f = 'enhance';
+  const c = filterCanvas(src, f), x = ctx2d(c), id = x.getImageData(0, 0, c.width, c.height);
+  let d;
+  try { d = await offMain('filter', { d: id.data, w: c.width, h: c.height, f }, [id.data.buffer]); }
+  catch (e) { return applyFilter(src, f); }
+  x.putImageData(new ImageData(d, c.width, c.height), 0, 0);
+  return c;
+}
+// Pixels only (no DOM), so it also runs in the worker.
+function filterPixels(d, w, h, f) {
+  const n = w * h;
   if (f === 'gray') {
     for (let j = 0; j < n * 4; j += 4) d[j] = d[j + 1] = d[j + 2] = 0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2];
-    x.putImageData(id, 0, 0); return c;
+    return d;
   }
-  const lum = paperLight(d, w, h), color = f === 'enhance';
-  const bgc = color ? [0, 1, 2].map(ch => paperLight(d, w, h, ch)) : null;
+  const color = f === 'enhance', pg = paperGrids(d, w, h, color), [GL, GR, GG, GB] = pg.g, { s: ps, sw, sh } = pg;
   // 1) even light: every channel divided by its own paper estimate (paper → 230, headroom above).
   //    Shadowed paper is lifted too (no grey patches); only very dark areas (table) are left alone.
-  const P = 230;
-  for (let i = 0, j = 0; i < n; i++, j += 4) {
-    const b0 = lum[i], t = (b0 - 35) / 45, wgt = t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
-    if (color) {
-      for (let k = 0; k < 3; k++) d[j + k] = d[j + k] * (1 + (255 / Math.max(bgc[k][i], 30) - 1) * wgt) * P / 255;
-    } else {
-      const l = 0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2];
-      d[j] = d[j + 1] = d[j + 2] = l * (1 + (255 / Math.max(b0, 30) - 1) * wgt) * P / 255;
+  const P = 230, X0 = new Int32Array(w), X1 = new Int32Array(w), FXs = new Float32Array(w);
+  for (let x = 0; x < w; x++) { let gx = (x + 0.5) * ps - 0.5; gx = gx < 0 ? 0 : gx > sw - 1 ? sw - 1 : gx; X0[x] = gx | 0; X1[x] = Math.min(X0[x] + 1, sw - 1); FXs[x] = gx - X0[x]; }
+  for (let y = 0, j = 0; y < h; y++) {
+    let gy = (y + 0.5) * ps - 0.5; gy = gy < 0 ? 0 : gy > sh - 1 ? sh - 1 : gy;
+    const y0 = gy | 0, fy = gy - y0, rA = y0 * sw, rB = Math.min(y0 + 1, sh - 1) * sw;
+    for (let x = 0; x < w; x++, j += 4) {
+      const fx = FXs[x], a = rA + X0[x], b = rA + X1[x], c2 = rB + X0[x], e = rB + X1[x];
+      const w00 = (1 - fx) * (1 - fy), w01 = fx * (1 - fy), w10 = (1 - fx) * fy, w11 = fx * fy;
+      const b0 = GL[a] * w00 + GL[b] * w01 + GL[c2] * w10 + GL[e] * w11;
+      const t = (b0 - 35) / 45, wgt = t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
+      if (color) {
+        const br = GR[a] * w00 + GR[b] * w01 + GR[c2] * w10 + GR[e] * w11;
+        const bg = GG[a] * w00 + GG[b] * w01 + GG[c2] * w10 + GG[e] * w11;
+        const bb = GB[a] * w00 + GB[b] * w01 + GB[c2] * w10 + GB[e] * w11;
+        d[j] = d[j] * (1 + (255 / (br > 30 ? br : 30) - 1) * wgt) * P / 255;
+        d[j + 1] = d[j + 1] * (1 + (255 / (bg > 30 ? bg : 30) - 1) * wgt) * P / 255;
+        d[j + 2] = d[j + 2] * (1 + (255 / (bb > 30 ? bb : 30) - 1) * wgt) * P / 255;
+      } else {
+        const l = 0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2];
+        d[j] = d[j + 1] = d[j + 2] = l * (1 + (255 / (b0 > 30 ? b0 : 30) - 1) * wgt) * P / 255;
+      }
     }
   }
   // 2) black & white: smooth sensor noise, then firm the strokes before the hard cut.
@@ -1066,8 +1164,10 @@ function applyFilter(src, f) {
   else unsharp(d, w, h, 1, 0.6);
   // 3) tone curve [ink point, paper point, gamma]: white paper, black ink, natural edges, the way
   //    common scanner apps print a page; stamps and signatures keep their colour
-  const [lo, hi, g] = f === 'bw' ? [0.62, 0.76, 1] : [0.25, 0.88, 1.15];
-  for (let j = 0; j < n * 4; j += 4) for (let k = 0; k < 3; k++) d[j + k] = tone(d[j + k] / P, lo, hi, g);
+  const [lo, hi, g] = f === 'bw' ? [0.62, 0.76, 1] : [0.25, 0.92, 1.15];
+  const lut = new Uint8ClampedArray(256);
+  for (let v = 0; v < 256; v++) lut[v] = tone(v / P, lo, hi, g);
+  for (let j = 0; j < n * 4; j += 4) { d[j] = lut[d[j]]; d[j + 1] = lut[d[j + 1]]; d[j + 2] = lut[d[j + 2]]; }
   // 4) faint colour is camera error (pink/purple clouds, coloured fringes on letters): make it
   //    neutral. Strong colour (stamps, blue-ink signatures) is kept.
   if (color) for (let j = 0; j < n * 4; j += 4) {
@@ -1077,28 +1177,39 @@ function applyFilter(src, f) {
     d[j] = l + (r - l) * t; d[j + 1] = l + (gg - l) * t; d[j + 2] = l + (bb - l) * t;
   }
   if (f !== 'bw') despeckle(d, w, h);
-  x.putImageData(id, 0, 0);
-  return c;
+  cleanSpecks(d, w, h);
+  return d;
 }
 // Unsharp mask with a soft blur of radius r (box blur twice ≈ Gaussian).
 function unsharp(d, w, h, r, amt) {
-  const n = w * h, b = new Uint8ClampedArray(n * 4), t = new Uint8ClampedArray(n * 4);
-  const box = (src, dst, horiz) => {
-    const len = horiz ? w : h, lines = horiz ? h : w, step = horiz ? 4 : w * 4, span = 2 * r + 1;
-    for (let L = 0; L < lines; L++) {
-      const base = horiz ? L * w * 4 : L * 4;
+  const N = w * h * 4, t = new Uint8Array(N), b = new Uint8Array(N), span = 2 * r + 1, inv = 1 / span;
+  const horiz = (src, dst) => {
+    for (let y = 0; y < h; y++) {
+      const o = y * w * 4;
       for (let k = 0; k < 3; k++) {
-        let s = 0;
-        for (let q = -r; q <= r; q++) s += src[base + Math.min(len - 1, Math.max(0, q)) * step + k];
-        for (let p = 0; p < len; p++) {
-          dst[base + p * step + k] = s / span;
-          s += src[base + Math.min(len - 1, p + r + 1) * step + k] - src[base + Math.max(0, p - r) * step + k];
+        let s = src[o + k] * (r + 1);
+        for (let q = 1; q <= r; q++) s += src[o + Math.min(q, w - 1) * 4 + k];
+        for (let x = 0; x < w; x++) {
+          dst[o + x * 4 + k] = (s * inv + 0.5) | 0;
+          const ad = x + r + 1 < w ? x + r + 1 : w - 1, sb = x - r > 0 ? x - r : 0;
+          s += src[o + ad * 4 + k] - src[o + sb * 4 + k];
         }
       }
     }
   };
-  box(d, t, true); box(t, b, false); box(b, t, true); box(t, b, false);
-  for (let j = 0; j < n * 4; j += 4) for (let k = 0; k < 3; k++) d[j + k] = d[j + k] + (d[j + k] - b[j + k]) * amt;
+  const sums = new Int32Array(w * 4), row = w * 4;
+  const vert = (src, dst) => { // running column sums, one whole row at a time
+    sums.fill(0);
+    for (let q = -r; q <= r; q++) { const o = Math.min(h - 1, Math.max(0, q)) * row; for (let i = 0; i < row; i++) sums[i] += src[o + i]; }
+    for (let y = 0; y < h; y++) {
+      const o = y * row, ad = Math.min(h - 1, y + r + 1) * row, sb = Math.max(0, y - r) * row;
+      for (let i = 0; i < row; i++) { dst[o + i] = (sums[i] * inv + 0.5) | 0; sums[i] += src[ad + i] - src[sb + i]; }
+    }
+  };
+  horiz(d, t); vert(t, b); horiz(b, t); vert(t, b);
+  for (let j = 0; j < N; j += 4) {
+    d[j] = d[j] + (d[j] - b[j]) * amt; d[j + 1] = d[j + 1] + (d[j + 1] - b[j + 1]) * amt; d[j + 2] = d[j + 2] + (d[j + 2] - b[j + 2]) * amt;
+  }
 }
 // Removes lone grey dots on white paper (dust, sensor noise): a pixel whose 8 neighbours are
 // all near-white becomes white. Strokes of text always have dark neighbours, so they stay.
@@ -1829,7 +1940,7 @@ function drop(cancelled) {
 /* ----- adding pages ----- */
 async function addAutoPage(src, corners, f = settings.filter) {
   corners = corners || (settings.autocrop ? detectDocument(src) : fullCorners(src));
-  return commitPage(null, src, corners, f, applyFilter(warp(src, corners), f));
+  return commitPage(null, src, corners, f, await applyFilterAsync(await warpAsync(src, corners), f));
 }
 async function commitPage(rec, src, corners, filter, out) {
   const isNew = !rec;
@@ -1869,9 +1980,9 @@ async function importFiles(fileList) {
 /* ---------------- editor: review & fix pages (crop, rotate, effect) ----------------
    Opens on the finished page. Swipe or ‹ › to move between pages; changes are kept per page. */
 let review = null; // { ids, i, fresh }
-async function openReview(ids, i = 0, fresh = false) {
+async function openReview(ids, i = 0, fresh = false, from = '') {
   if (!ids.length || i < 0) return;
-  review = { ids: ids.slice(), i, fresh };
+  review = { ids: ids.slice(), i, fresh, from };
   $('#editor').classList.remove('out');
   $('#editor').classList.add('open');
   await loadPage(0);
@@ -1908,12 +2019,12 @@ async function movePage(d) {
   review.i = j;
   await loadPage(d);
 }
-async function finishReview() {
+async function finishReview(quiet = false) {
   if (draft) await savePage();
   const fresh = review && review.fresh, n = review ? review.ids.length : 0;
   review = null;
   closeEditor(); renderDoc(); renderHome();
-  if (fresh && n) toast(n > 1 ? `${n} halaman tersimpan` : 'Halaman tersimpan');
+  if (fresh && n && !quiet) toast(n > 1 ? `${n} halaman tersimpan` : 'Halaman tersimpan');
 }
 function closeEditor() {
   draft = null; $('#undo').classList.remove('top');
@@ -1931,7 +2042,9 @@ function setStep(step, dir = 0) {
   $('#nextBtn').innerHTML = crop || sign ? `${ic('check')}Terapkan` : `${ic('check')}Selesai`;
   $('.hint').textContent = sign ? 'Geser dan atur ukuran tanda tangan' : 'Geser titik ke sudut dokumen';
   $('#nextBtn').classList.add('save');
-  $('#backBtn').classList.toggle('hide', !crop && !sign);
+  // top left: Batal while cropping/signing; otherwise a way back (to the camera after shooting)
+  $('#backBtn').innerHTML = crop || sign ? 'Batal' : `${ic('back')}${review && review.from === 'cam' ? 'Kamera' : 'Kembali'}`;
+  $('#backBtn').classList.toggle('back', !crop && !sign);
   $('#prevPg').disabled = crop || sign || i === 0;
   $('#nextPg').disabled = crop || sign || i >= n - 1;
   document.querySelectorAll('.fopt').forEach(c => c.classList.toggle('on', c.dataset.f === draft.filter));
@@ -1958,8 +2071,11 @@ function updWholeSeg() {
 async function refreshPreview(rewarp) {
   busy(rewarp ? 'Meluruskan dokumen…' : 'Menerapkan efek…');
   await nextFrame();
-  if (rewarp || !draft.warped) { draft.warped = warp(draft.src, effCorners()); drawFilterPreviews(); }
-  draft.out = applyFilter(draft.warped, draft.filter);
+  const d0 = draft;
+  if (rewarp || !draft.warped) { const wp = await warpAsync(draft.src, effCorners()); if (draft !== d0) return busy(); draft.warped = wp; drawFilterPreviews(); }
+  const out = await applyFilterAsync(draft.warped, draft.filter);
+  if (draft !== d0) return busy(); // the editor moved on meanwhile
+  draft.out = out;
   await drawSigs(draft.out, draft.sigs);
   busy();
 }
@@ -2083,6 +2199,12 @@ $('#cropBtn').onclick = () => {
 };
 // "Batal" in the crop step: forget the moved corners
 $('#backBtn').onclick = () => {
+  if (draft && draft.step === 'filter') { // edits are kept, like the Back button on iPhone
+    const toCam = review && review.from === 'cam';
+    finishReview(toCam);
+    if (toCam) openCamera();
+    return;
+  }
   if (draft && draft.step === 'sign') { sigDraft = null; return setStep('filter'); }
   if (draft && draft.step === 'crop' && draft.backup && draft.backup.whole) { Object.assign(draft, draft.backup); refreshPreview(true).then(() => setStep('filter')); return; }
   if (!draft || draft.step !== 'crop') return;
@@ -2134,7 +2256,7 @@ async function replacePhoto(rec, c, corners) {
     corners = corners || (settings.autocrop ? detectDocument(c) : fullCorners(c));
     const f = draft && draft.rec === rec ? draft.filter : rec.filter;
     delete rec.origBlob; rec.sigs = []; rec.whole = false;
-    await commitPage(rec, c, corners, f, applyFilter(warp(c, corners), f));
+    await commitPage(rec, c, corners, f, await applyFilterAsync(await warpAsync(c, corners), f));
     rec.orig = { corners: corners.map(p => ({ ...p })), filter: f };
     safe(DB.put(rec));
     renderDoc();
@@ -3061,14 +3183,14 @@ async function closeCamera() {
       const sides = await Promise.all(card.sides);
       if (!cur) { ensureDoc(); const t = Date.now(); cur.name = `Kartu ${new Date(t).getDate()} ${MONTHS[new Date(t).getMonth()]}, ${fmtTime(t)}`; saveDocs(); }
       const comp = composeCard(sides);
-      camNew.push((await commitPage(null, comp, fullCorners(comp), card.look, applyFilter(comp, card.look))).id);
+      camNew.push((await commitPage(null, comp, fullCorners(comp), card.look, await applyFilterAsync(comp, card.look))).id);
     } catch (e) { note(e); }
     busy();
   }
   const ids = camNew.slice(); camShots = 0; camNew = [];
   if (ids.length && screen !== 'doc' && cur) await openDoc(cur, false);
   else if (ids.length) renderDoc();
-  if (ids.length) openReview(ids, 0, true);
+  if (ids.length) openReview(ids, 0, true, 'cam');
   await closeLayer($('#cam'), 300);
 }
 // Both sides of the card on one A4 page at their real size (300 dpi), as offices ask for.

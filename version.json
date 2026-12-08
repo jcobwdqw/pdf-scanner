@@ -1,1 +1,1 @@
-{"web": "2.0.0", "apk": {"versionCode": 3, "versionName": "1.2", "file": "PDF-Scanner.apk"}, "notes": "Hasil scan formal seperti pemindai kantor, tombol Selesai di bawah"}
+{"web": "2.1.0", "apk": {"versionCode": 3, "versionName": "1.2", "file": "PDF-Scanner.apk"}, "notes": "Tombol kembali ke kamera, bayangan & bintik di tepi kertas hilang, proses lebih cepat dan mulus"}
