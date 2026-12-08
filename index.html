@@ -761,7 +761,7 @@ function closeLayer(el, ms = 320) {
   return new Promise(r => setTimeout(() => { if (el.classList.contains('out')) { el.hidden = true; el.classList.remove('out'); } r(); }, ms));
 }
 // Bump APP_VERSION (and version.json "web") on every published change.
-const APP_VERSION = '2.1.0';
+const APP_VERSION = '2.2.0';
 const SITE = 'https://jcobwdqw.github.io/pdf-scanner/';
 const WEB_FILES = ['index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const MAX_DIM = 4096; // keeps the full detail of 12-MP phone photos
@@ -1441,6 +1441,93 @@ function detectRegion(d, w, h) {
   if (onEdge >= 2) return null;
   return q;
 }
+// Snaps a rough outline onto the real paper edges. Each side is followed at a higher resolution:
+// across it, the outermost step from bright paper to darker background is taken (so a printed
+// frame inside the page is never mistaken for the edge), a straight line is fitted through those
+// points (stray ones from fingers or shadows dropped), and the corners become where the lines meet.
+// The page then comes out square, with its sides parallel, as if shot from straight above.
+function refineQuad(src, q) {
+  try {
+    if (!q || isFull(src, q)) return q;
+    const s = Math.min(1, 1400 / Math.max(src.width, src.height));
+    const w = Math.max(16, Math.round(src.width * s)), h = Math.max(16, Math.round(src.height * s));
+    const d = ctx2d(s < 1 ? drawScaled(src, w, h) : src).getImageData(0, 0, w, h).data, L = new Float32Array(w * h);
+    for (let i = 0, j = 0; i < w * h; i++, j += 4) L[i] = 0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2];
+    const at = (x, y) => { // bilinear brightness, edges clamped
+      x = x < 0 ? 0 : x > w - 1.001 ? w - 1.001 : x; y = y < 0 ? 0 : y > h - 1.001 ? h - 1.001 : y;
+      const x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, i = y0 * w + x0;
+      return (L[i] * (1 - fx) + L[i + 1] * fx) * (1 - fy) + (L[i + w] * (1 - fx) + L[i + w + 1] * fx) * fy;
+    };
+    const Q = q.map(p => ({ x: p.x * s, y: p.y * s })), cx = Q.reduce((a, p) => a + p.x, 0) / 4, cy = Q.reduce((a, p) => a + p.y, 0) / 4;
+    const reach = Math.max(6, Math.round(Math.max(w, h) * 0.022)), lines = [];
+    for (let e = 0; e < 4; e++) {
+      const A = Q[e], B = Q[(e + 1) % 4], len = Math.hypot(B.x - A.x, B.y - A.y);
+      if (len < 20) return q;
+      const ux = (B.x - A.x) / len, uy = (B.y - A.y) / len;
+      let nx = -uy, ny = ux;
+      if ((A.x + B.x) / 2 * nx + (A.y + B.y) / 2 * ny < cx * nx + cy * ny) { nx = -nx; ny = -ny; } // outward
+      const pts = [], N = 64;
+      for (let k = 0; k < N; k++) {
+        const t = 0.08 + 0.84 * k / (N - 1), px = A.x + (B.x - A.x) * t, py = A.y + (B.y - A.y) * t;
+        // step across the side: brightness just inside minus just outside, at each offset
+        const g = [];
+        for (let o = -reach; o <= reach; o++) {
+          let a = 0, b = 0;
+          for (let v = -1; v <= 1; v++) { // average 3 lines along the side against noise
+            const sx = px + ux * v * 2, sy = py + uy * v * 2;
+            a += at(sx + nx * (o - 1.5), sy + ny * (o - 1.5)); b += at(sx + nx * (o + 1.5), sy + ny * (o + 1.5));
+          }
+          g.push((a - b) / 3);
+        }
+        let gmax = 0; for (const v of g) if (v > gmax) gmax = v;
+        if (gmax < 14) continue;
+        let o = -1; // the outermost clear step (a local peak at least 45% of the strongest)
+        for (let i = g.length - 2; i >= 1; i--) if (g[i] >= 0.45 * gmax && g[i] >= g[i - 1] && g[i] >= g[i + 1]) { o = i; break; }
+        if (o < 0) continue;
+        const off = o - reach;
+        pts.push({ x: px + nx * off, y: py + ny * off });
+      }
+      lines.push(pts.length >= N * 0.35 ? fitLine(pts) : null);
+    }
+    const lineOf = e => lines[e] || { x: Q[e].x, y: Q[e].y, dx: Q[(e + 1) % 4].x - Q[e].x, dy: Q[(e + 1) % 4].y - Q[e].y };
+    const out = [];
+    for (let e = 0; e < 4; e++) {
+      const a = lineOf((e + 3) % 4), b = lineOf(e), den = a.dx * b.dy - a.dy * b.dx;
+      let p = Q[e];
+      if (Math.abs(den) > 1e-6) {
+        const t = ((b.x - a.x) * b.dy - (b.y - a.y) * b.dx) / den, c = { x: a.x + a.dx * t, y: a.y + a.dy * t };
+        if (Math.hypot(c.x - p.x, c.y - p.y) < reach * 2.5) p = c; // a big jump means something went wrong
+      }
+      out.push({ x: clamp(p.x / s, 0, src.width), y: clamp(p.y / s, 0, src.height) });
+    }
+    return convex(out) ? out : q;
+  } catch (e) { console.warn('refine', e); return q; }
+}
+// Straight line through points (total least squares), refitted twice without the stray ones.
+function fitLine(pts) {
+  let P = pts, fit = null;
+  for (let it = 0; it < 3; it++) {
+    const n = P.length; if (n < 6) break;
+    let mx = 0, my = 0; for (const p of P) { mx += p.x; my += p.y; } mx /= n; my /= n;
+    let sxx = 0, syy = 0, sxy = 0; for (const p of P) { const a = p.x - mx, b = p.y - my; sxx += a * a; syy += b * b; sxy += a * b; }
+    const th = 0.5 * Math.atan2(2 * sxy, sxx - syy), dx = Math.cos(th), dy = Math.sin(th);
+    fit = { x: mx, y: my, dx, dy };
+    const res = P.map(p => Math.abs((p.x - mx) * dy - (p.y - my) * dx)), med = res.slice().sort((a, b) => a - b)[res.length >> 1];
+    const lim = Math.max(1.2, med * 2.5);
+    P = P.filter((p, i) => res[i] <= lim);
+  }
+  return fit;
+}
+function convex(q) {
+  let sign = 0;
+  for (let i = 0; i < 4; i++) {
+    const a = q[i], b = q[(i + 1) % 4], c = q[(i + 2) % 4], z = (b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x);
+    if (Math.abs(z) < 1e-6) return false;
+    if (sign && Math.sign(z) !== sign) return false;
+    sign = Math.sign(z);
+  }
+  return true;
+}
 function detectDocument(src) {
   try {
     const S = 220, s = S / Math.max(src.width, src.height);
@@ -1449,7 +1536,7 @@ function detectDocument(src) {
     const q = detectQuad(ctx2d(small).getImageData(0, 0, w, h).data, w, h);
     if (!q) return fullCorners(src);
     const fx = src.width / w, fy = src.height / h;
-    return q.map(p => ({ x: clamp(p.x * fx, 0, src.width), y: clamp(p.y * fy, 0, src.height) }));
+    return refineQuad(src, q.map(p => ({ x: clamp(p.x * fx, 0, src.width), y: clamp(p.y * fy, 0, src.height) })));
   } catch (e) { console.warn('detect', e); return fullCorners(src); }
 }
 /* ---------------- documents & pages ----------------
@@ -1939,7 +2026,7 @@ function drop(cancelled) {
 
 /* ----- adding pages ----- */
 async function addAutoPage(src, corners, f = settings.filter) {
-  corners = corners || (settings.autocrop ? detectDocument(src) : fullCorners(src));
+  corners = corners ? refineQuad(src, corners) : settings.autocrop ? detectDocument(src) : fullCorners(src);
   return commitPage(null, src, corners, f, await applyFilterAsync(await warpAsync(src, corners), f));
 }
 async function commitPage(rec, src, corners, filter, out) {
@@ -2253,7 +2340,7 @@ $('#retakeBtn').onclick = () => { if (draft) openCamera(draft.rec); };
 async function replacePhoto(rec, c, corners) {
   busy('Memproses foto…'); await nextFrame();
   try {
-    corners = corners || (settings.autocrop ? detectDocument(c) : fullCorners(c));
+    corners = corners ? refineQuad(c, corners) : settings.autocrop ? detectDocument(c) : fullCorners(c);
     const f = draft && draft.rec === rec ? draft.filter : rec.filter;
     delete rec.origBlob; rec.sigs = []; rec.whole = false;
     await commitPage(rec, c, corners, f, await applyFilterAsync(await warpAsync(c, corners), f));
